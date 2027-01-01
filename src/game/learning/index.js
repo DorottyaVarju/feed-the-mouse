@@ -16,6 +16,12 @@ export const today = (date = new Date()) => Math.floor((date - date.getTimezoneO
 // The language to learn is never the one the child speaks.
 export const learnedLanguage = ({ language, learned }) => (learned !== language ? learned : language === 'en' ? 'es' : 'en');
 
+// A new mother tongue keeps the language being learned. If they would be the same, the two change places.
+export function speakInstead(chosen, language) {
+  const learned = learnedLanguage(chosen);
+  return { language, learned: learned === language ? chosen.language : learned };
+}
+
 export const progressIn = (data, language) => data.progress[language] ?? NO_PROGRESS;
 
 // avoid: ids not to ask now, the latest last. When nothing else is left, only the latest is avoided.

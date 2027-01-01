@@ -60,7 +60,7 @@ export function Home({ data, update, onPlay, onSettings }) {
   return (
     <main className="screen home">
       <header className="topbar">
-        <p className="greeting">{data.name ? t.hi(data.name) : ''}</p>
+        <p className="greeting">{data.name.trim() && t.hi(data.name.trim())}</p>
         {outfits.length > 1 && <IconButton icon="outfit" label={t.changeOutfit} onClick={changeOutfit} />}
         <IconButton icon="settings" label={t.settings} onClick={onSettings} />
       </header>

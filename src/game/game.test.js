@@ -1,7 +1,7 @@
 import { describe as suite, expect, test } from 'vitest';
 import { LANGUAGES, phoneLanguage, TEXTS } from '../i18n/index.js';
 import { ALPHABETS, keyFor } from './alphabet.js';
-import { earnsReward, isClean, knownCount, learnedLanguage, newLesson, outfitOf, pickWord as pickLesson, record, wardrobe } from './learning/index.js';
+import { earnsReward, isClean, knownCount, learnedLanguage, newLesson, outfitOf, pickWord as pickLesson, record, speakInstead, wardrobe } from './learning/index.js';
 import { lessonsFor, LESSON_TOPICS } from './learning/words.js';
 import { addBestTime, describe, formatTime, gameKeyFor, guess, keysOf, markSeen, newRound, pickWord } from './engine.js';
 import { HINTS, hintFor } from './hints/index.js';
@@ -141,6 +141,12 @@ suite('learning', () => {
     expect(learnedLanguage({ language: 'de', learned: 'de' })).toBe('en');
     expect(learnedLanguage({ language: 'en', learned: 'en' })).toBe('es');
   });
+  test('a new mother tongue keeps the language to learn, or changes places with it', () => {
+    expect(speakInstead({ language: 'en', learned: 'en' }, 'hu')).toEqual({ language: 'hu', learned: 'es' });
+    expect(speakInstead({ language: 'hu', learned: 'de' }, 'fr')).toEqual({ language: 'fr', learned: 'de' });
+    expect(speakInstead({ language: 'hu', learned: 'en' }, 'en')).toEqual({ language: 'en', learned: 'hu' });
+  });
+
   test('a missed word comes back after a few rounds', () => {
     let progress = record(NOTHING, 'cat', false, day);
     const played = [];

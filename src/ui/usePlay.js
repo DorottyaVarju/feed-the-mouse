@@ -8,6 +8,7 @@ import { vibrate } from '../native.js';
 import { play, quietMusic } from '../sound/index.js';
 
 const SPEECH_TIME = 1700;
+const TAP_PAUSE = 400; // ms in which a hasty second tap would land on what has just appeared under the finger
 const END_TIME = 2; // seconds the music stays behind the sound of the end
 
 // A round with everything that reacts to it: the animal's mood and words, sounds, vibration, a real keyboard.
@@ -20,6 +21,7 @@ export function usePlay({ first, language, data, paused = false, onEnd }) {
   const [upset, setUpset] = useState(false);
   const [speech, setSpeech] = useState(null);
   const lastLine = useRef(null);
+  const changedAt = useRef(performance.now());
   const state = describe(round);
 
   // A short sad face after every wrong letter.
@@ -35,6 +37,8 @@ export function usePlay({ first, language, data, paused = false, onEnd }) {
     const id = setTimeout(() => setSpeech(null), SPEECH_TIME);
     return () => clearTimeout(id);
   }, [speech]);
+
+  const isHasty = () => performance.now() - changedAt.current < TAP_PAUSE;
 
   const tryLetter = (letter) => {
     const next = guess(round, letter);
@@ -52,11 +56,15 @@ export function usePlay({ first, language, data, paused = false, onEnd }) {
     if (data.vibration) vibrate(event);
     play(event, after.good);
     if (after.status === 'playing') return;
+    changedAt.current = performance.now();
     quietMusic(END_TIME);
     onEnd(after);
   };
 
+  const tapLetter = (letter) => !isHasty() && tryLetter(letter);
+
   const start = (next) => {
+    changedAt.current = performance.now();
     setRound(next);
     setRoundNumber((n) => n + 1);
     setMissed(0);
@@ -79,5 +87,5 @@ export function usePlay({ first, language, data, paused = false, onEnd }) {
 
   const mood = state.status === 'won' || (speech && !speech.stays) ? 'happy' : state.status === 'lost' || upset ? 'sad' : 'idle';
 
-  return { round, roundNumber, ...state, mood, speech, setSpeech, tryLetter, start };
+  return { round, roundNumber, ...state, mood, speech, setSpeech, tapLetter, isHasty, start };
 }

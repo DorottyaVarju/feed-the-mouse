@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { learnedLanguage } from '../game/learning/index.js';
+import { useRef, useState } from 'react';
+import { learnedLanguage, speakInstead } from '../game/learning/index.js';
 import { LANGUAGES, TEXTS, useText } from '../i18n/index.js';
 import { Segments } from './Segments.jsx';
 import { Sheet } from './Sheet.jsx';
@@ -24,14 +24,22 @@ function LanguageSwitch({ name, legend, languages, value, onChange }) {
 export function Settings({ data, update, onReset, onClose }) {
   const t = useText();
   const [confirming, setConfirming] = useState(false);
+  // The pair of languages last chosen on purpose: trying out mother tongues one after the other must not change it.
+  const chosen = useRef({ language: data.language, learned: learnedLanguage(data) });
+
+  const speak = (language) => update(data.learning ? speakInstead(chosen.current, language) : { language });
+  const learn = (changes) => {
+    chosen.current = { language: data.language, learned: learnedLanguage({ ...data, ...changes }) };
+    update(changes);
+  };
 
   return (
     <Sheet title={t.settings} onClose={onClose}>
-      <LanguageSwitch name="language" legend={t.language} languages={LANGUAGES} value={data.language} onChange={(language) => update({ language })} />
-      <Switch label={t.learn.mode} checked={data.learning} onChange={(learning) => update({ learning })} />
+      <LanguageSwitch name="language" legend={t.language} languages={LANGUAGES} value={data.language} onChange={speak} />
+      <Switch label={t.learn.mode} checked={data.learning} onChange={(learning) => learn({ learning })} />
       {data.learning && (
         <LanguageSwitch name="learned" legend={t.learn.target} languages={LANGUAGES.filter((language) => language !== data.language)}
-          value={learnedLanguage(data)} onChange={(learned) => update({ learned })} />
+          value={learnedLanguage(data)} onChange={(learned) => learn({ learned })} />
       )}
 
       <label className="field">

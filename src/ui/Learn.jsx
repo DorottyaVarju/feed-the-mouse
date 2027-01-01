@@ -41,10 +41,10 @@ export function Learn({ data, update, onHome }) {
       const next = { ...data.progress, [language]: record(progress, round.id, clean) };
       setEnding(earnsReward(data.progress, next) ? t.learn.reward : clean ? t.learn.learned : t.learn.again);
       update({ progress: next });
-      if (voice) saying.current = setTimeout(say, data.sounds ? SAY_AFTER : 0);
+      if (voice) saying.current = setTimeout(() => !document.hidden && say(), data.sounds ? SAY_AFTER : 0);
     },
   });
-  const { round, roundNumber, good, total, status, chancesLeft, mood, speech, setSpeech, tryLetter, start } = play;
+  const { round, roundNumber, good, total, status, chancesLeft, mood, speech, setSpeech, tapLetter, isHasty, start } = play;
 
   const say = () => {
     clearTimeout(saying.current);
@@ -98,7 +98,7 @@ export function Learn({ data, update, onHome }) {
       <Word key={`word-${roundNumber}`} round={round} status={status} />
 
       <div className="controls">
-        {playing ? <Keys round={round} language={language} onLetter={tryLetter} /> : (
+        {playing ? <Keys round={round} language={language} onLetter={tapLetter} /> : (
           <section className="result" role="status">
             <h2>{status === 'won' ? t.learn.won : t.learn.lost}</h2>
             <div className="pair">
@@ -106,7 +106,7 @@ export function Learn({ data, update, onHome }) {
               {voice && <IconButton icon="listen" label={t.learn.listen} onClick={say} />}
             </div>
             <p>{ending}</p>
-            <button type="button" className="button primary" onClick={nextWord}>{t.nextWord}</button>
+            <button type="button" className="button primary" onClick={() => !isHasty() && nextWord()}>{t.nextWord}</button>
           </section>
         )}
       </div>
