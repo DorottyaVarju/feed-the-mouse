@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A translucent first screen gets no start picture from the system: some phones (Xiaomi) paint
+         that black in dark mode, whatever the app asks for. StartActivity shows the room itself. -->
+    <style name="AppTheme.Start" parent="AppTheme.Start.Base">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

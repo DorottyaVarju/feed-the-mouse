@@ -1,0 +1,17 @@
+/* The dark outline of an animal: its own shapes, painted once more underneath and thicker.
+   Also used by scripts/make-icons.mjs. */
+.outline * {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 20px;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+.outline [fill='none'] {
+  display: none;
+}
+.outline .tail [fill='none'] {
+  display: inline;
+  fill: none;
+  stroke-width: 40px;
+}

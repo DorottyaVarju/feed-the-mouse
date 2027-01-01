@@ -1,49 +1,31 @@
 {
-  "name": "my-react-app",
-  "version": "0.1.0",
-  "homepage": "./",
+  "name": "feed-the-mouse",
+  "version": "1.0.0",
   "private": true,
-  "dependencies": {
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "@types/react": "^18.2.62",
-    "@types/react-dom": "^18.2.19",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-icons": "^5.4.0",
-    "react-scripts": "^5.0.1",
-    "react-select": "^5.9.0",
-    "web-vitals": "^2.1.4"
-  },
+  "type": "module",
   "scripts": {
-    "start": "DISABLE_ESLINT_PLUGIN=true react-scripts start",
-    "clean": "rm -f ./build/asset-manifest.json",
-    "build": "npm run clean && DISABLE_ESLINT_PLUGIN=true react-scripts build",
-    "test": "DISABLE_ESLINT_PLUGIN=true react-scripts test",
-    "eject": "DISABLE_ESLINT_PLUGIN=true react-scripts eject"
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "icons": "node scripts/make-icons.mjs",
+    "android": "npm run build && cap sync android && cap open android"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@fontsource-variable/fredoka": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "gh-pages": "^6.1.1",
-    "react-router-dom": "^6.22.2"
+    "@capacitor/cli": "^8.7.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fontkit": "^3.1.1",
+    "opentype.js": "^2.0.2",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

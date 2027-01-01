@@ -1,11 +1,30 @@
-# Feed the mouse
+# Feed the Mouse
 
-Feed the mouse (or another animal) - by guessing a word!
+A word guessing game for Android. Every correct letter adds a piece to the ladder; finish the word and the mouse (or panda, bunny, bear) climbs up to its food.
 
-Try it out: https://vdcoderforfun.itch.io/feed-the-mouse
+Built with React, Vite and [Capacitor](https://capacitorjs.com). It works offline and stores everything on the phone. It speaks Hungarian, English, Spanish, German, French and Italian.
 
-![Screenshot (1)](https://github.com/user-attachments/assets/d6b0418c-6096-4f59-991b-d2748a8a543f)
+## Develop
 
+```sh
+npm install
+npm run dev       # play in the browser
+npm test          # game rules
+npm run android   # build, sync and open in Android Studio
+```
 
+Run `npm run android` again after changing anything in `src`, then press Run in Android Studio.
 
+## Where things are
 
+- `src/game`: rules, words, seasonal outfits, saving
+- `src/game/words`: a word list for each language
+- `src/game/hints`: the clue for every word; the tests check that none is missing
+- `src/game/learning`: the learning mode: words in all six languages, repetition, rewards
+- `src/sound`: the music and every sound, made by the code itself, so there are no sound files
+- `src/voice.js`, `VoicePlugin.java`: say a word with the phone's own voice
+- `src/i18n`: every text on the screen, one file per language
+- `src/art`: the drawings, as SVG components
+- `src/ui`: screens and controls
+- `scripts/make-icons.mjs`: renders the app icons from the mouse drawing (`npm run icons`)
+- `scripts/make-umlauts.mjs`: builds the Ő and Ű that the Fredoka font lacks (output in `src/fonts`)
