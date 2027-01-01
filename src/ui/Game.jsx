@@ -77,7 +77,7 @@ export function Game({ data, update, onHome }) {
       update({ bestTimes: { ...data.bestTimes, [gameKey]: best.list } });
     },
   });
-  const { round, roundNumber, good, total, status, chancesLeft, mood, speech, setSpeech, tryLetter, start } = play;
+  const { round, roundNumber, good, total, status, chancesLeft, mood, speech, setSpeech, tapLetter, isHasty, start } = play;
   const seconds = useStopwatch(timer && status === 'playing' && !timesOpen, roundNumber);
 
   useEffect(() => {
@@ -113,9 +113,9 @@ export function Game({ data, update, onHome }) {
 
       <div className="controls">
         {status === 'playing' ? (
-          <Keys round={round} language={language} onLetter={tryLetter} />
+          <Keys round={round} language={language} onLetter={tapLetter} />
         ) : (
-          <Result status={status} animal={animal} food={ANIMALS[animal].food} time={timer ? seconds : null} rank={rank} onNext={nextWord} />
+          <Result status={status} animal={animal} food={ANIMALS[animal].food} time={timer ? seconds : null} rank={rank} onNext={() => !isHasty() && nextWord()} />
         )}
       </div>
 
