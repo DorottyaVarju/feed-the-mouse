@@ -7,6 +7,7 @@ import { addBestTime, describe, formatTime, gameKeyFor, guess, keysOf, markSeen,
 import { HINTS, hintFor } from './hints/index.js';
 import { easterSunday, outfitFor } from './season.js';
 import { pickLine } from './speech.js';
+import { defaults, restore } from './storage.js';
 import { WORDS } from './words/index.js';
 import { EFFECTS } from '../sound/effects.js';
 import { pitch } from '../sound/instruments.js';
@@ -247,5 +248,30 @@ suite('sound', () => {
     }
     expect(pitch('a4')).toBe(440);
     expect(pitch('c5')).toBeCloseTo(523.25, 1);
+  });
+});
+
+suite('saved data', () => {
+  const word = { box: 2, day: 9, turn: 4, known: true };
+
+  test('good data comes back unchanged', () => {
+    const data = {
+      ...defaults(), language: 'de', name: 'Zoé', animal: 'bear', theme: 'blue', music: false, outfit: 'scarf', learning: true, learned: 'hu',
+      progress: { hu: { turn: 4, words: { cat: word } } }, seen: { 'de-mixed-easy': ['HUND'] }, bestTimes: { 'de-mixed-easy': [{ name: 'Zoé', time: 9 }] },
+    };
+    expect(restore(JSON.parse(JSON.stringify(data)))).toEqual(data);
+  });
+
+  test('damaged parts fall back, the rest is kept', () => {
+    const data = restore({
+      name: null, animal: 'cat', level: 7, theme: 'zebra', language: 'xx', learned: 'zz', music: 'yes', seen: { a: 'x' }, bestTimes: null,
+      vibration: false, progress: { en: { turn: 4, words: { cat: word, dog: null } }, de: {} },
+    });
+    expect(data).toEqual({ ...defaults(), vibration: false, progress: { en: { turn: 4, words: { cat: word } } } });
+    expect(restore([])).toEqual(defaults());
+  });
+
+  test('progress from the first learning version belongs to English', () => {
+    expect(restore({ progress: { turn: 4, words: { cat: word } } }).progress).toEqual({ en: { turn: 4, words: { cat: word } } });
   });
 });

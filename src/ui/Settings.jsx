@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
 import { learnedLanguage, speakInstead } from '../game/learning/index.js';
+import { THEMES } from '../game/storage.js';
 import { LANGUAGES, TEXTS, useText } from '../i18n/index.js';
 import { Segments } from './Segments.jsx';
 import { Sheet } from './Sheet.jsx';
 import { Switch } from './Switch.jsx';
-
-const THEMES = ['brown', 'pink', 'blue', 'green', 'purple'];
 
 // The question opens at the very bottom: on a small phone its buttons would stay out of sight.
 const showWhole = (element) => element?.scrollIntoView({ block: 'end' });

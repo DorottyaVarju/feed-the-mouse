@@ -135,6 +135,7 @@ label:has(input:not([type='text']):focus-visible) {
   height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden auto; /* a split screen may be too low for everything */
   background: var(--wall);
   transition: background-color 0.3s;
 }
@@ -802,7 +803,7 @@ label:has(input:not([type='text']):focus-visible) {
   border: 3px solid var(--ink);
   border-radius: 18px;
   background: #fff;
-  font-size: 18px;
+  font-size: calc(18px / var(--text-zoom, 1));
   font-weight: 600;
   line-height: 1.15;
   text-align: center;
@@ -925,6 +926,18 @@ label:has(input:not([type='text']):focus-visible) {
   .key { height: 44px; }
   .controls { min-height: calc(var(--bottom) + 228px); }
   .tile { height: 48px; }
+}
+
+/* The smallest phones, or a split screen: more room for the scene, so that the bubble stays below the chances */
+@media (max-height: 600px) {
+  .key { height: 40px; }
+  .keys { row-gap: 6px; }
+  .controls { min-height: calc(var(--bottom) + 200px); padding-top: 10px; }
+  .word { padding-top: 6px; }
+  .chances { top: 0; line-height: 1; }
+  .chances strong { font-size: 22px; }
+  .picker { min-height: 120px; }
+  .stage { min-height: 150px; }
 }
 
 /* Tablets and wide windows */
