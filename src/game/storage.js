@@ -24,6 +24,7 @@ const DEFAULTS = {
   lesson: 'mixed',
   progress: {},
   outfit: null,
+  storySeen: false, // it plays by itself only once
 };
 
 export const defaults = () => ({ ...DEFAULTS, language: phoneLanguage() });

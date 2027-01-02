@@ -14,7 +14,8 @@ export default {
   topic: 'Tema',
   level: 'Nivel',
   bestStreak: 'Tu racha más larga',
-  play: 'Jugar',
+  modes: { play: 'Jugar', learn: 'Aprender' },
+  play: '¡A jugar!',
   categories: { mixed: 'Mezcla', animals: 'Animales', food: 'Comida', nature: 'Naturaleza', home: 'Casa', magic: 'Fantasía' },
   levels: { easy: 'Fácil', medium: 'Medio', hard: 'Difícil' },
 
@@ -61,16 +62,26 @@ export default {
   music: 'Música',
   sounds: 'Sonidos',
   vibration: 'Vibración',
+  watchStory: 'Ver el cuento',
   deleteData: 'Borrar mis datos',
   deleteWarning: 'Esto borra de este teléfono tu apodo, tus ajustes, tu racha más larga, las palabras aprendidas y los accesorios ganados.',
   keep: 'Conservar',
   delete: 'Borrar',
 
-  share: {
-    title: 'Compartir',
-    askGrownUp: '¡Pide ayuda a un adulto! ¿Cuánto es?',
+  giveUp: {
+    title: '¿Dejas esta palabra?',
+    warning: (n) => `Si la dejas ahora, se acaba tu racha de ${n}.`,
+    stay: '¡Me quedo!',
+    leave: 'La dejo',
+  },
+
+  grownUp: {
+    ask: '¡Pide ayuda a un adulto! ¿Cuánto es?',
     missed: 'No es correcto. Aquí tienes otra:',
     next: 'Siguiente',
+  },
+  share: {
+    title: 'Compartir',
     send: 'Enviar la imagen',
     failed: 'No ha funcionado. ¡Inténtalo de nuevo!',
     words: (n, inLanguage) => `¡Ya sé ${n} ${n === 1 ? 'palabra' : 'palabras'} ${inLanguage}!`,
@@ -78,7 +89,6 @@ export default {
   },
 
   learn: {
-    mode: 'Modo de aprendizaje',
     target: 'Estoy aprendiendo',
     languages: { hu: 'Húngaro', en: 'Inglés', es: 'Español', de: 'Alemán', fr: 'Francés', it: 'Italiano' },
     inLanguage: { hu: 'en húngaro', en: 'en inglés', es: 'en español', de: 'en alemán', fr: 'en francés', it: 'en italiano' },
@@ -87,6 +97,13 @@ export default {
     myWords: 'Mis palabras',
     practising: 'Seguimos practicando',
     noWords: 'Aquí se guardarán tus palabras. ¡Vamos a aprender la primera!',
+    almost: '¡Adivínala también mañana y la palabra será tuya!',
+    readyNow: (n) => `¡Hoy puedes ganar ${n} ${n === 1 ? 'palabra' : 'palabras'}!`,
+    readyTomorrow: (n) => `¡Mañana puedes ganar ${n} ${n === 1 ? 'palabra' : 'palabras'}!`,
+    done: '¡Listo por hoy!',
+    newTopic: (topic) => `Otro tema: ${topic}`,
+    practise: 'Seguir practicando',
+    toReward: (n) => `¡${n === 1 ? 'Falta' : 'Faltan'} ${n} ${n === 1 ? 'palabra' : 'palabras'} para el próximo accesorio!`,
     collected: '¡Una palabra nueva para tu colección!',
     waiting: (n) => `¡Te ${n === 1 ? 'espera' : 'esperan'} ${n} ${n === 1 ? 'palabra' : 'palabras'} más!`,
     question: (word, inLanguage) => `¿${word} ${inLanguage}?`,

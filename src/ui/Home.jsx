@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { ANIMALS, Animal } from '../art/Animal.jsx';
-import { knownCount, learnedLanguage, outfitOf, progressIn, wardrobe } from '../game/learning/index.js';
+import { almostKnown, knownCount, learnedLanguage, outfitOf, progressIn, wardrobe, wordsToReward } from '../game/learning/index.js';
 import { lessonsFor, LESSON_TOPICS } from '../game/learning/words.js';
 import { CATEGORIES, LEVELS } from '../game/words/index.js';
-import { useText } from '../i18n/index.js';
+import { LANGUAGES, useText } from '../i18n/index.js';
 import { Icon, IconButton } from './Icon.jsx';
+import { Segments } from './Segments.jsx';
 import { Share } from './Share.jsx';
+import { Sheet } from './Sheet.jsx';
 import { Progress, Words } from './Words.jsx';
 
 const KINDS = Object.keys(ANIMALS);
@@ -30,11 +32,29 @@ function Choice({ legend, name, options, labels, value, onChange }) {
 function Known({ data, language, onOpen }) {
   const t = useText();
   const words = lessonsFor(data.language, language)[data.lesson];
-  const count = knownCount(words, progressIn(data, language));
+  const progress = progressIn(data, language);
+  const count = knownCount(words, progress);
+  const { now, tomorrow } = almostKnown(words, progress);
+  const missing = wordsToReward(data.progress);
   return (
     <button type="button" className="known" onClick={onOpen}>
-      <Progress label={t.learn.myWords} count={count} total={words.length}><Icon name="next" /></Progress>
+      <Progress label={t.learn.myWords} count={count} almost={now + tomorrow} total={words.length}><Icon name="next" /></Progress>
+      {now > 0 ? <small>{t.learn.readyNow(now)}</small> : tomorrow > 0 && <small>{t.learn.readyTomorrow(tomorrow)}</small>}
+      {missing && <small>{t.learn.toReward(missing)}</small>}
     </button>
+  );
+}
+
+function Languages({ value, languages, onChoose, onClose }) {
+  const t = useText();
+  return (
+    <Sheet title={t.learn.target} onClose={onClose}>
+      {languages.map((language) => (
+        <button key={language} type="button" className={`button ${language === value ? 'primary' : 'quiet'}`} aria-pressed={language === value} onClick={() => onChoose(language)}>
+          {t.learn.languages[language]}
+        </button>
+      ))}
+    </Sheet>
   );
 }
 
@@ -42,6 +62,7 @@ export function Home({ data, update, onPlay, onSettings }) {
   const t = useText();
   const startX = useRef(null);
   const [sharing, setSharing] = useState(false);
+  const [choosesLanguage, setChoosesLanguage] = useState(false);
   const [showsWords, setShowsWords] = useState(false);
   const step = (by) => update({ animal: KINDS[(KINDS.indexOf(data.animal) + by + KINDS.length) % KINDS.length] });
 
@@ -80,21 +101,27 @@ export function Home({ data, update, onPlay, onSettings }) {
       </section>
 
       <div className="options">
-        {data.learning ? (
-          <>
-            <Choice legend={`${t.learn.target}: ${t.learn.languages[learned]}`} name="lesson" options={LESSON_TOPICS} labels={t.learn.topics} value={data.lesson} onChange={(lesson) => update({ lesson })} />
+        <Segments name="mode" value={data.learning ? 'learn' : 'play'} onChange={(mode) => update({ learning: mode === 'learn' })}
+          options={[['play', t.modes.play], ['learn', t.modes.learn]]} />
+        {/* Both are always there, one of them unseen: the taller one sets the height, so the animal stays put */}
+        <div className="modes">
+          <div className="mode" inert={!data.learning}>
+            <Choice legend={<button type="button" className="learned" onClick={() => setChoosesLanguage(true)}>{t.learn.target}: <b>{t.learn.languages[learned]}</b><Icon name="down" /></button>} name="lesson" options={LESSON_TOPICS} labels={t.learn.topics} value={data.lesson} onChange={(lesson) => update({ lesson })} />
             <Known data={data} language={learned} onOpen={() => setShowsWords(true)} />
-          </>
-        ) : (
-          <>
+          </div>
+          <div className="mode" inert={data.learning}>
             <Choice legend={t.topic} name="category" options={CATEGORIES} labels={t.categories} value={data.category} onChange={(category) => update({ category })} />
             <Choice legend={t.level} name="level" options={LEVELS} labels={t.levels} value={data.level} onChange={(level) => update({ level })} />
-            {data.bestStreak > 0 && <p className="known-line"><span>{t.bestStreak}</span><b>{data.bestStreak}</b></p>}
-          </>
-        )}
+            <p className="known-line"><span>{t.bestStreak}</span><b>{data.bestStreak}</b></p>
+          </div>
+        </div>
         <button type="button" className="button primary" onClick={onPlay}>{data.learning ? t.learn.start : t.play}</button>
       </div>
 
+      {choosesLanguage && (
+        <Languages value={learned} languages={LANGUAGES.filter((language) => language !== data.language)}
+          onChoose={(language) => { update({ learned: language }); setChoosesLanguage(false); }} onClose={() => setChoosesLanguage(false)} />
+      )}
       {showsWords && <Words data={data} onClose={() => setShowsWords(false)} />}
       {sharing && <Share data={data} known={known} onClose={() => setSharing(false)} />}
     </main>

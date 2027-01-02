@@ -14,7 +14,8 @@ export default {
   topic: 'Thema',
   level: 'Stufe',
   bestStreak: 'Deine längste Serie',
-  play: 'Spielen',
+  modes: { play: 'Spielen', learn: 'Lernen' },
+  play: 'Los geht’s!',
   categories: { mixed: 'Gemischt', animals: 'Tiere', food: 'Essen', nature: 'Natur', home: 'Zuhause', magic: 'Märchen' },
   levels: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' },
 
@@ -61,16 +62,26 @@ export default {
   music: 'Musik',
   sounds: 'Geräusche',
   vibration: 'Vibration',
+  watchStory: 'Geschichte ansehen',
   deleteData: 'Meine Daten löschen',
   deleteWarning: 'Das löscht deinen Spitznamen, deine Einstellungen, deine längste Serie, deine gelernten Wörter und deine gewonnenen Outfits von diesem Handy.',
   keep: 'Behalten',
   delete: 'Löschen',
 
-  share: {
-    title: 'Teilen',
-    askGrownUp: 'Frag einen Erwachsenen! Wie viel ist das?',
+  giveUp: {
+    title: 'Wort aufgeben?',
+    warning: (n) => `Wenn du jetzt aufhörst, endet deine ${n}er-Serie!`,
+    stay: 'Ich bleibe!',
+    leave: 'Aufgeben',
+  },
+
+  grownUp: {
+    ask: 'Frag einen Erwachsenen! Wie viel ist das?',
     missed: 'Das stimmt nicht ganz. Hier ist eine neue Aufgabe:',
     next: 'Weiter',
+  },
+  share: {
+    title: 'Teilen',
     send: 'Bild senden',
     failed: 'Das hat nicht geklappt. Versuch es noch einmal!',
     words: (n, inLanguage) => `Ich kann schon ${n} ${n === 1 ? 'Wort' : 'Wörter'} ${inLanguage}!`,
@@ -78,7 +89,6 @@ export default {
   },
 
   learn: {
-    mode: 'Lernmodus',
     target: 'Ich lerne',
     languages: { hu: 'Ungarisch', en: 'Englisch', es: 'Spanisch', de: 'Deutsch', fr: 'Französisch', it: 'Italienisch' },
     inLanguage: { hu: 'auf Ungarisch', en: 'auf Englisch', es: 'auf Spanisch', de: 'auf Deutsch', fr: 'auf Französisch', it: 'auf Italienisch' },
@@ -87,6 +97,13 @@ export default {
     myWords: 'Meine Wörter',
     practising: 'Das üben wir noch',
     noWords: 'Hier sammelst du deine Wörter. Lern gleich das erste!',
+    almost: 'Errate es morgen noch einmal, dann gehört das Wort dir!',
+    readyNow: (n) => `Heute ${n === 1 ? 'kann 1 Wort' : `können ${n} Wörter`} dir gehören!`,
+    readyTomorrow: (n) => `Morgen ${n === 1 ? 'kann 1 Wort' : `können ${n} Wörter`} dir gehören!`,
+    done: 'Fertig für heute!',
+    newTopic: (topic) => `Neues Thema: ${topic}`,
+    practise: 'Weiter üben',
+    toReward: (n) => `Noch ${n} ${n === 1 ? 'Wort' : 'Wörter'} bis zum nächsten Outfit!`,
     collected: 'Ein neues Wort für deine Sammlung!',
     waiting: (n) => `${n === 1 ? 'Noch 1 Wort wartet' : `Noch ${n} Wörter warten`} auf dich!`,
     question: (word, inLanguage) => `${word} ${inLanguage}?`,

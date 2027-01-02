@@ -14,7 +14,8 @@ export default {
   topic: 'Topic',
   level: 'Level',
   bestStreak: 'Your longest streak',
-  play: 'Play',
+  modes: { play: 'Play', learn: 'Learn' },
+  play: 'Let’s play!',
   categories: { mixed: 'Mixed', animals: 'Animals', food: 'Food', nature: 'Nature', home: 'Home', magic: 'Magic' },
   levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
 
@@ -62,16 +63,26 @@ export default {
   music: 'Music',
   sounds: 'Sounds',
   vibration: 'Vibration',
+  watchStory: 'Watch the story',
   deleteData: 'Delete my data',
   deleteWarning: 'This deletes your nickname, settings, longest streak, learned words and the outfits you earned from this phone.',
   keep: 'Keep them',
   delete: 'Delete',
 
-  share: {
-    title: 'Share',
-    askGrownUp: 'Ask a grown-up for help! How much is this?',
+  giveUp: {
+    title: 'Give up this word?',
+    warning: (n) => `If you leave this word now, your streak of ${n} ends!`,
+    stay: 'I’ll stay!',
+    leave: 'Give up',
+  },
+
+  grownUp: {
+    ask: 'Ask a grown-up for help! How much is this?',
     missed: 'Not quite. Here is another one:',
     next: 'Next',
+  },
+  share: {
+    title: 'Share',
     send: 'Send the picture',
     failed: 'That did not work. Try again!',
     words: (n, inLanguage) => `I know ${n} ${n === 1 ? 'word' : 'words'} ${inLanguage}!`,
@@ -79,7 +90,6 @@ export default {
   },
 
   learn: {
-    mode: 'Learning mode',
     target: 'I am learning',
     languages: { hu: 'Hungarian', en: 'English', es: 'Spanish', de: 'German', fr: 'French', it: 'Italian' },
     inLanguage: { hu: 'in Hungarian', en: 'in English', es: 'in Spanish', de: 'in German', fr: 'in French', it: 'in Italian' },
@@ -88,6 +98,13 @@ export default {
     myWords: 'My words',
     practising: 'Still practising',
     noWords: 'Your words will be collected here. Let’s learn the first one!',
+    almost: 'Guess it again tomorrow and the word is yours!',
+    readyNow: (n) => `${n} ${n === 1 ? 'word' : 'words'} can be yours today!`,
+    readyTomorrow: (n) => `${n} ${n === 1 ? 'word' : 'words'} can be yours tomorrow!`,
+    done: 'Done for today!',
+    newTopic: (topic) => `New topic: ${topic}`,
+    practise: 'Keep practising',
+    toReward: (n) => `${n} more ${n === 1 ? 'word' : 'words'} until your next outfit!`,
     collected: 'A new word for your collection!',
     waiting: (n) => `${n} more ${n === 1 ? 'word is' : 'words are'} waiting for you!`,
     question: (word, inLanguage) => `${word} ${inLanguage}?`,

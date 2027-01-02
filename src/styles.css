@@ -495,6 +495,21 @@ label:has(input:not([type='text']):focus-visible) {
   background: var(--paper);
 }
 
+.modes {
+  display: grid;
+  gap: inherit;
+}
+.mode {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: grid;
+  gap: inherit;
+  align-content: space-between;
+}
+.mode[inert] {
+  visibility: hidden;
+}
+
 .choice legend {
   padding: 0 0 4px;
   font-size: 16px;
@@ -547,19 +562,43 @@ button.known {
   width: 18px;
   height: 18px;
 }
+.known small {
+  font-size: 16px;
+}
 .known-track {
-  display: block;
+  display: grid;
   height: 14px;
   border-radius: 7px;
   background: var(--tint);
   overflow: hidden;
 }
 .known-track span {
-  display: block;
+  grid-area: 1 / 1;
   height: 100%;
   border-radius: 7px;
   background: var(--accent);
   transition: width 0.3s;
+}
+.known-track span:first-child {
+  opacity: 0.4;
+}
+.learned {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  margin: -8px 0;
+  padding: 0;
+  background: none;
+}
+.learned b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.learned svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
 }
 
 /* ---------- Game ---------- */
@@ -789,7 +828,8 @@ button.known {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 16px 0 6px;
+  margin: 0 -8px; /* covers the ring of a colour that scrolls under it */
+  padding: 16px 8px 6px;
   background: var(--paper);
   display: flex;
   align-items: center;
@@ -916,6 +956,17 @@ button.known {
 }
 .words-waiting {
   text-align: center;
+}
+
+.ask-first {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ask-first svg {
+  flex: none;
+  width: 96px;
+  height: 96px;
 }
 
 .grown-up {
@@ -1123,7 +1174,8 @@ button.known {
 /* Small phones */
 @media (max-height: 660px) {
   .options { gap: 8px; padding-top: 12px; }
-  .choice label { height: 44px; }
+  .choice label,
+  .options .segments label { height: 42px; }
   .key { height: 44px; }
   .controls { min-height: calc(var(--bottom) + 228px); }
   .tile { height: 48px; }
@@ -1137,7 +1189,18 @@ button.known {
   .word { padding-top: 6px; }
   .chances { top: 0; line-height: 1; }
   .chances strong { font-size: 22px; }
-  .picker { min-height: 120px; }
+  .result { gap: 6px; }
+  .result h2 { font-size: 30px; }
+  .result .button { min-height: 48px; }
+  .picker { min-height: 96px; }
+  .options { gap: 6px; padding-top: 8px; padding-bottom: calc(var(--bottom) + 10px); }
+  .options .button { min-height: 48px; }
+  .options .segments label { height: 36px; }
+  .choice label { height: 37px; }
+  .choice-options { gap: 6px; }
+  .known { gap: 2px; }
+  .known small + small { display: none; }
+  .known-track { height: 10px; }
   .stage { min-height: 150px; }
 }
 

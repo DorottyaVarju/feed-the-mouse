@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe as suite, expect, test } from 'vitest';
 import { LANGUAGES, phoneLanguage, TEXTS } from '../i18n/index.js';
 import { ALPHABETS, keyFor } from './alphabet.js';
-import { collection, earnsReward, isClean, knownCount, latestKnown, learnedLanguage, newLesson, outfitOf, pickWord as pickLesson, record, speakInstead, wardrobe } from './learning/index.js';
+import { almostKnown, collection, earnsReward, isClean, isDoneToday, knownCount, latestKnown, learnedLanguage, newLesson, nextTopic, outfitOf, pickWord as pickLesson, record, speakInstead, wardrobe, wordsToReward } from './learning/index.js';
 import { lessonsFor, LESSON_TOPICS } from './learning/words.js';
-import { countStreak, describe, gameKeyFor, guess, keysOf, markSeen, newRound, pickWord } from './engine.js';
+import { countStreak, isGivenUp, describe, gameKeyFor, guess, keysOf, markSeen, newRound, pickWord } from './engine.js';
 import { HINTS, hintFor } from './hints/index.js';
 import { easterSunday, outfitFor } from './season.js';
 import { pickLine } from './speech.js';
@@ -52,8 +52,9 @@ suite('rounds', () => {
     const seen = ['LION'];
     expect(markSeen(seen, 'LION')).toBe(seen);
   });
-  test('limits follow the level', () => {
-    expect(newRound('en', 'nature', 'hard').limit).toBe(12);
+  test('a harder level gives fewer chances', () => {
+    expect(newRound('en', 'nature', 'easy').limit).toBe(10);
+    expect(newRound('en', 'nature', 'hard').limit).toBe(6);
   });
 });
 
@@ -123,7 +124,7 @@ suite('learning', () => {
   const day = 100;
   const NOTHING = { turn: 0, words: {} };
   const { animals, colors } = lessonsFor('hu', 'en');
-  const learnAll = (words) => words.reduce((now, { id }) => record(now, id, true, day), NOTHING);
+  const learnAll = (words) => [day - 1, day].reduce((past, on) => words.reduce((now, { id }) => record(now, id, true, on), past), NOTHING);
   const pairs = LANGUAGES.flatMap((spoken) => LANGUAGES.filter((other) => other !== spoken).map((learned) => [spoken, learned]));
 
   test.each(pairs)('%s to %s: enough words, each playable, no question asked twice', (spoken, learned) => {
@@ -159,7 +160,7 @@ suite('learning', () => {
       played.push(id);
       progress = record(progress, id, true, day);
     }
-    expect(played).toHaveLength(5);
+    expect([5, 6]).toContain(played.length); // a new word may come first
   });
   test('a known word rests longer each time', () => {
     let progress = record(NOTHING, 'cat', true, day);
@@ -175,8 +176,45 @@ suite('learning', () => {
     expect(isClean({ status: 'won', wrong: 3 }, false)).toBe(true);
     expect(isClean({ status: 'won', wrong: 4 }, false)).toBe(false);
     expect(isClean({ status: 'won', wrong: 0 }, true)).toBe(false);
-    const progress = record(record(NOTHING, 'cat', true, day), 'cat', false, day);
+    const progress = record(learnAll([{ id: 'cat' }]), 'cat', false, day);
     expect(knownCount(animals, progress)).toBe(1);
+  });
+  test('a word is known after two different days, with nothing missed in between', () => {
+    const known = (...turns) => knownCount(animals, turns.reduce((now, [clean, on]) => record(now, 'cat', clean, on), NOTHING));
+    expect(known([true, day])).toBe(0);
+    expect(known([true, day], [true, day])).toBe(0);
+    expect(known([true, day], [true, day + 1])).toBe(1);
+    expect(known([true, day], [false, day + 1], [true, day + 1])).toBe(0);
+    expect(known([true, day], [false, day + 1], [true, day + 1], [true, day + 2])).toBe(1);
+  });
+  test('every third word is new, however many wait to be repeated', () => {
+    let progress = animals.slice(0, 12).reduce((now, { id }) => record(now, id, true, day), NOTHING);
+    const isNew = [];
+    for (let i = 0; i < 9; i++) {
+      const { id } = pickLesson(animals, progress, [], day + 1);
+      isNew.push(!progress.words[id]);
+      progress = record(progress, id, true, day + 1);
+    }
+    expect(isNew).toEqual([false, false, true, false, false, true, false, false, true]);
+  });
+  test('words guessed once wait for the next day', () => {
+    const progress = record(record(NOTHING, 'cat', true, day), 'dog', false, day);
+    expect(almostKnown(animals, progress, day)).toEqual({ now: 0, tomorrow: 1 });
+    expect(almostKnown(animals, progress, day + 1)).toEqual({ now: 1, tomorrow: 0 });
+    expect(almostKnown(animals, learnAll(animals), day)).toEqual({ now: 0, tomorrow: 0 });
+  });
+  test('a topic is done for the day when nothing is new, missed or due', () => {
+    const lessons = lessonsFor('hu', 'en');
+    const once = (words, past = NOTHING) => words.reduce((now, { id }) => record(now, id, true, day), past);
+    const progress = once(colors);
+    expect(isDoneToday(colors, once(colors.slice(1)), day)).toBe(false);
+    expect(isDoneToday(colors, progress, day)).toBe(true);
+    expect(isDoneToday(colors, progress, day + 1)).toBe(false);
+    expect(isDoneToday(colors, record(progress, colors[0].id, false, day), day)).toBe(false);
+    expect(nextTopic(lessons, 'colors', progress, day)).toBe('numbers');
+    expect(nextTopic(lessons, 'food', progress, day)).toBe('numbers');
+    expect(nextTopic(lessons, 'school', progress, day)).toBe('animals');
+    expect(nextTopic(lessons, 'mixed', once(lessons.mixed), day)).toBe(null);
   });
   test('a finished topic keeps going without repeating itself', () => {
     const progress = learnAll(colors);
@@ -204,6 +242,10 @@ suite('learning', () => {
     const known = (count) => ({ en: { turn: count, words: Object.fromEntries(Array.from({ length: count }, (_, i) => [i, { known: true }])) } });
     expect(earnsReward(known(29), known(30), new Date(2027, 0, 5))).toBe(false);
     expect(earnsReward(known(29), known(30), new Date(2027, 6, 5))).toBe(true);
+    expect(wordsToReward(known(29), new Date(2027, 0, 5))).toBe(16);
+    expect(wordsToReward(known(29), new Date(2027, 6, 5))).toBe(1);
+    expect(wordsToReward({}, new Date(2027, 0, 5))).toBe(5);
+    expect(wordsToReward(known(120), new Date(2027, 6, 5))).toBe(null);
   });
 
   test('the word list shows what is known and practised, and keeps the rest a secret', () => {
@@ -241,6 +283,12 @@ test('a lost word ends the streak, the longest one is kept', () => {
   expect(countStreak({ streak: 0, bestStreak: 4 }, true)).toEqual({ streak: 1, bestStreak: 4 });
 });
 
+test('a word is given up only after a wrong letter', () => {
+  expect(isGivenUp({ status: 'playing', wrong: 1 })).toBe(true);
+  expect(isGivenUp({ status: 'playing', wrong: 0 })).toBe(false);
+  expect(isGivenUp({ status: 'won', wrong: 2 })).toBe(false);
+});
+
 test('the animal never repeats itself', () => {
   expect(pickLine(['Yay!', 'Woohoo!'], 'Yay!', () => 0)).toBe('Woohoo!');
 });
@@ -275,7 +323,7 @@ suite('saved data', () => {
   test('good data comes back unchanged', () => {
     const data = {
       ...defaults(), language: 'de', name: 'Zoé', animal: 'bear', theme: 'blue', music: false, outfit: 'scarf', learning: true, learned: 'hu',
-      progress: { hu: { turn: 4, words: { cat: word } } }, seen: { 'de-mixed-easy': ['HUND'] }, streak: 2, bestStreak: 7,
+      progress: { hu: { turn: 4, words: { cat: word } } }, seen: { 'de-mixed-easy': ['HUND'] }, streak: 2, bestStreak: 7, storySeen: true,
     };
     expect(restore(JSON.parse(JSON.stringify(data)))).toEqual(data);
   });

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { learnedLanguage, speakInstead } from '../game/learning/index.js';
-import { THEMES } from '../game/storage.js';
+import { defaults, THEMES } from '../game/storage.js';
 import { LANGUAGES, TEXTS, useText } from '../i18n/index.js';
+import { GrownUp } from './GrownUp.jsx';
 import { Segments } from './Segments.jsx';
 import { Sheet } from './Sheet.jsx';
 import { Switch } from './Switch.jsx';
@@ -20,26 +21,30 @@ function LanguageSwitch({ name, legend, languages, value, onChange }) {
   );
 }
 
-export function Settings({ data, update, onReset, onClose }) {
+export function Settings({ data, update, onReset, onStory, onClose }) {
   const t = useText();
-  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(null); // 'warned', then 'asking' a grown-up
   // The pair of languages last chosen on purpose: trying out mother tongues one after the other must not change it.
   const chosen = useRef({ language: data.language, learned: learnedLanguage(data) });
 
-  const speak = (language) => update(data.learning ? speakInstead(chosen.current, language) : { language });
-  const learn = (changes) => {
-    chosen.current = { language: data.language, learned: learnedLanguage({ ...data, ...changes }) };
-    update(changes);
+  const speak = (language) => update(speakInstead(chosen.current, language));
+  const learn = (learned) => {
+    chosen.current = { language: data.language, learned };
+    update({ learned });
+  };
+
+  const deleteAll = () => {
+    const fresh = defaults();
+    chosen.current = { language: fresh.language, learned: learnedLanguage(fresh) };
+    onReset(fresh);
+    setDeleting(null);
   };
 
   return (
     <Sheet title={t.settings} onClose={onClose}>
       <LanguageSwitch name="language" legend={t.language} languages={LANGUAGES} value={data.language} onChange={speak} />
-      <Switch label={t.learn.mode} checked={data.learning} onChange={(learning) => learn({ learning })} />
-      {data.learning && (
-        <LanguageSwitch name="learned" legend={t.learn.target} languages={LANGUAGES.filter((language) => language !== data.language)}
-          value={learnedLanguage(data)} onChange={(learned) => learn({ learned })} />
-      )}
+      <LanguageSwitch name="learned" legend={t.learn.target} languages={LANGUAGES.filter((language) => language !== data.language)}
+        value={learnedLanguage(data)} onChange={learn} />
 
       <label className="field">
         <span>{t.nickname}</span>
@@ -63,16 +68,24 @@ export function Settings({ data, update, onReset, onClose }) {
       <Switch label={t.sounds} checked={data.sounds} onChange={(sounds) => update({ sounds })} />
       <Switch label={t.vibration} checked={data.vibration} onChange={(vibration) => update({ vibration })} />
 
-      {confirming ? (
+      <button type="button" className="button quiet" onClick={onStory}>{t.watchStory}</button>
+
+      {deleting === null && <button type="button" className="button quiet" onClick={() => setDeleting('warned')}>{t.deleteData}</button>}
+      {deleting === 'warned' && (
         <div className="confirm" ref={showWhole}>
           <p>{t.deleteWarning}</p>
           <div className="confirm-actions">
-            <button type="button" className="button quiet" onClick={() => setConfirming(false)}>{t.keep}</button>
-            <button type="button" className="button danger" onClick={() => { onReset(); setConfirming(false); }}>{t.delete}</button>
+            <button type="button" className="button quiet" onClick={() => setDeleting(null)}>{t.keep}</button>
+            <button type="button" className="button danger" onClick={() => setDeleting('asking')}>{t.delete}</button>
           </div>
         </div>
-      ) : (
-        <button type="button" className="button quiet" onClick={() => setConfirming(true)}>{t.deleteData}</button>
+      )}
+      {/* The sum comes last: a second tap on its button must not delete anything */}
+      {deleting === 'asking' && (
+        <div className="confirm" ref={showWhole}>
+          <p>{t.deleteWarning}</p>
+          <GrownUp onPassed={deleteAll} />
+        </div>
       )}
     </Sheet>
   );

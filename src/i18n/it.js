@@ -14,7 +14,8 @@ export default {
   topic: 'Tema',
   level: 'Livello',
   bestStreak: 'La tua serie più lunga',
-  play: 'Gioca',
+  modes: { play: 'Gioca', learn: 'Impara' },
+  play: 'Giochiamo!',
   categories: { mixed: 'Misto', animals: 'Animali', food: 'Cibo', nature: 'Natura', home: 'Casa', magic: 'Fantasia' },
   levels: { easy: 'Facile', medium: 'Medio', hard: 'Difficile' },
 
@@ -61,16 +62,26 @@ export default {
   music: 'Musica',
   sounds: 'Suoni',
   vibration: 'Vibrazione',
+  watchStory: 'Guarda la storia',
   deleteData: 'Elimina i miei dati',
   deleteWarning: 'Dal telefono verranno eliminati il tuo soprannome, le impostazioni, la serie più lunga, le parole imparate e gli accessori vinti.',
   keep: 'Conserva',
   delete: 'Elimina',
 
-  share: {
-    title: 'Condividi',
-    askGrownUp: 'Chiedi aiuto a un adulto! Quanto fa?',
+  giveUp: {
+    title: 'Lasci questa parola?',
+    warning: (n) => `Se la lasci adesso, la tua serie di ${n} finisce!`,
+    stay: 'Resto!',
+    leave: 'La lascio',
+  },
+
+  grownUp: {
+    ask: 'Chiedi aiuto a un adulto! Quanto fa?',
     missed: 'Non è giusto. Eccone un’altra:',
     next: 'Avanti',
+  },
+  share: {
+    title: 'Condividi',
     send: 'Invia l’immagine',
     failed: 'Non ha funzionato. Riprova!',
     words: (n, inLanguage) => `So già ${n} ${n === 1 ? 'parola' : 'parole'} ${inLanguage}!`,
@@ -78,7 +89,6 @@ export default {
   },
 
   learn: {
-    mode: 'Modalità studio',
     target: 'Sto imparando',
     languages: { hu: 'Ungherese', en: 'Inglese', es: 'Spagnolo', de: 'Tedesco', fr: 'Francese', it: 'Italiano' },
     inLanguage: { hu: 'in ungherese', en: 'in inglese', es: 'in spagnolo', de: 'in tedesco', fr: 'in francese', it: 'in italiano' },
@@ -87,6 +97,13 @@ export default {
     myWords: 'Le mie parole',
     practising: 'Ancora da ripassare',
     noWords: 'Qui troverai le tue parole. Impariamo la prima!',
+    almost: 'Indovinala anche domani e la parola sarà tua!',
+    readyNow: (n) => `Oggi puoi vincere ${n} ${n === 1 ? 'parola' : 'parole'}!`,
+    readyTomorrow: (n) => `Domani puoi vincere ${n} ${n === 1 ? 'parola' : 'parole'}!`,
+    done: 'Finito per oggi!',
+    newTopic: (topic) => `Nuovo tema: ${topic}`,
+    practise: 'Continuo a esercitarmi',
+    toReward: (n) => `Ancora ${n} ${n === 1 ? 'parola' : 'parole'} per il prossimo accessorio!`,
     collected: 'Una parola nuova per la tua collezione!',
     waiting: (n) => `Ti ${n === 1 ? 'aspetta' : 'aspettano'} ancora ${n} ${n === 1 ? 'parola' : 'parole'}!`,
     question: (word, inLanguage) => `${word} ${inLanguage}?`,

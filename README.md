@@ -22,9 +22,9 @@ Run `npm run android` again after changing anything in `src`, then press Run in 
 - `src/game/hints`: the clue for every word; the tests check that none is missing
 - `src/game/learning`: the learning mode: words in all six languages, repetition, rewards
 - `src/sound`: the music and every sound, made by the code itself, so there are no sound files
-- `src/ui/Story.jsx`: the opening story after loading, without words; every beat is one line in its list
+- `src/ui/Story.jsx`: the opening story, without words; it plays by itself only the first time, later from the settings; every beat is one line in its list
 - `src/ui/Words.jsx`: the child's own word list (known and practised words); new words are not shown, they are still to be guessed
-- `src/share`, `SharePlugin.java`: a picture of the words learned, sent through the phone's own share window; a sum for a grown-up comes first
+- `src/share`, `SharePlugin.java`: a picture of the words learned, sent through the phone's own share window; a sum for a grown-up (`src/ui/GrownUp.jsx`) comes first, as it does before deleting the data
 - `src/voice.js`, `public/voices`: the recorded words to learn; after changing a word run `node scripts/make-voices.mjs`, which makes the new recordings with Google Cloud Text-to-Speech
 - `src/i18n`: every text on the screen, one file per language
 - `src/art`: the drawings, as SVG components

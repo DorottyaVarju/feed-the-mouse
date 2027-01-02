@@ -14,7 +14,8 @@ export default {
   topic: 'Téma',
   level: 'Szint',
   bestStreak: 'Leghosszabb sorozatod',
-  play: 'Játék',
+  modes: { play: 'Játék', learn: 'Tanulás' },
+  play: 'Játsszunk!',
   categories: { mixed: 'Vegyes', animals: 'Állatok', food: 'Ételek', nature: 'Természet', home: 'Otthon', magic: 'Mesevilág' },
   levels: { easy: 'Könnyű', medium: 'Közepes', hard: 'Nehéz' },
 
@@ -61,16 +62,26 @@ export default {
   music: 'Zene',
   sounds: 'Hangok',
   vibration: 'Rezgés',
+  watchStory: 'Mese megnézése',
   deleteData: 'Adataim törlése',
   deleteWarning: 'Ez törli a telefonról a becenevedet, a beállításaidat, a leghosszabb sorozatodat, a megtanult szavaidat és a megszerzett ruháidat.',
   keep: 'Megtartom',
   delete: 'Törlés',
 
-  share: {
-    title: 'Megosztás',
-    askGrownUp: 'Ehhez kérj meg egy felnőttet! Mennyi ez?',
+  giveUp: {
+    title: 'Továbbmész?',
+    warning: (n) => `Ha most itt hagyod ezt a szót, vége a sorozatodnak! Már ${n} szónál tartasz.`,
+    stay: 'Maradok!',
+    leave: 'Továbbmegyek',
+  },
+
+  grownUp: {
+    ask: 'Ehhez kérj meg egy felnőttet! Mennyi ez?',
     missed: 'Ez most nem jött ki. Itt egy másik:',
     next: 'Tovább',
+  },
+  share: {
+    title: 'Megosztás',
     send: 'Kép küldése',
     failed: 'Nem sikerült. Próbáld újra!',
     words: (n, inLanguage) => `Már ${n} szót tudok ${inLanguage}!`,
@@ -78,7 +89,6 @@ export default {
   },
 
   learn: {
-    mode: 'Tanuló mód',
     target: 'Ezt tanulom',
     languages: { hu: 'Magyar', en: 'Angol', es: 'Spanyol', de: 'Német', fr: 'Francia', it: 'Olasz' },
     inLanguage: { hu: 'magyarul', en: 'angolul', es: 'spanyolul', de: 'németül', fr: 'franciául', it: 'olaszul' },
@@ -87,6 +97,13 @@ export default {
     myWords: 'Szavaim',
     practising: 'Még gyakoroljuk',
     noWords: 'Itt gyűlnek majd a szavaid. Tanuljuk meg az elsőt!',
+    almost: 'Ha holnap is kitalálod, tiéd a szó!',
+    readyNow: (n) => `Ma ${n} szó lehet a tiéd!`,
+    readyTomorrow: (n) => `Holnap ${n} szó lehet a tiéd!`,
+    done: 'Mára kész vagy!',
+    newTopic: (topic) => `Új téma: ${topic}`,
+    practise: 'Még gyakorlok',
+    toReward: (n) => `Még ${n} szó a következő ruháig!`,
     collected: 'Új szó a gyűjteményedben!',
     waiting: (n) => `Még ${n} szó vár rád!`,
     question: (word, inLanguage) => `Hogy van ${inLanguage}: ${word}?`,

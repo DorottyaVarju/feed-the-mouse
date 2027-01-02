@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Scene } from '../art/Scene.jsx';
 import { markSeen } from '../game/engine.js';
-import { earnsReward, isClean, knownCount, learnedLanguage, newLesson, outfitOf, progressIn, record } from '../game/learning/index.js';
+import { earnsReward, isClean, isDoneToday, knownCount, learnedLanguage, newLesson, nextTopic, outfitOf, progressIn, record } from '../game/learning/index.js';
 import { lessonsFor } from '../game/learning/words.js';
 import { useText } from '../i18n/index.js';
 import { quietMusic } from '../sound/index.js';
@@ -18,7 +18,8 @@ export function Learn({ data, update, onHome }) {
   const t = useText();
   const language = learnedLanguage(data);
   const inLanguage = t.learn.inLanguage[language];
-  const words = lessonsFor(data.language, language)[data.lesson];
+  const lessons = lessonsFor(data.language, language);
+  const words = lessons[data.lesson];
   const progress = progressIn(data, language);
   const [helped, setHelped] = useState(false);
   const [ending, setEnding] = useState(null);
@@ -32,7 +33,11 @@ export function Learn({ data, update, onHome }) {
     onEnd: (after) => {
       const clean = isClean(after, helped);
       const next = { ...data.progress, [language]: record(progress, round.id, clean) };
-      setEnding(earnsReward(data.progress, next) ? t.learn.reward : !clean ? t.learn.again : progress.words[round.id]?.known ? t.learn.learned : t.learn.collected);
+      const isKnown = (words) => words[round.id]?.known;
+      setEnding(earnsReward(data.progress, next) ? t.learn.reward
+        : !clean ? t.learn.again
+        : !isKnown(next[language].words) ? t.learn.almost
+        : isKnown(progress.words) ? t.learn.learned : t.learn.collected);
       update({ progress: next });
       saying.current = setTimeout(() => !document.hidden && say(), data.sounds ? SAY_AFTER : 0);
     },
@@ -67,8 +72,16 @@ export function Learn({ data, update, onHome }) {
     start(newLesson(words, language, progress, [...skipped.current, round.id]));
   };
 
+  const changeTopic = (lesson) => {
+    update({ lesson });
+    setHelped(false);
+    start(newLesson(lessons[lesson], language, progress, [round.id]));
+  };
+
   const pieces = Math.max(total, PIECES);
   const playing = status === 'playing';
+  const done = status === 'won' && isDoneToday(words, progress);
+  const another = done ? nextTopic(lessons, data.lesson, progress) : null;
 
   return (
     <main className="screen game">
@@ -93,13 +106,14 @@ export function Learn({ data, update, onHome }) {
       <div className="controls">
         {playing ? <Keys round={round} language={language} onLetter={tapLetter} /> : (
           <section className="result" role="status">
-            <h2>{status === 'won' ? t.learn.won : t.learn.lost}</h2>
+            <h2>{done ? t.learn.done : status === 'won' ? t.learn.won : t.learn.lost}</h2>
             <div className="pair">
               <p><b lang={language}>{round.answer}</b> = {round.question}</p>
               <IconButton icon="listen" label={t.learn.listen} onClick={say} />
             </div>
-            <p>{ending}</p>
-            <button type="button" className="button primary" onClick={() => !isHasty() && nextWord()}>{t.nextWord}</button>
+            {!(another && ending === t.learn.almost) && <p>{ending}</p>}
+            {another && <button type="button" className="button primary" onClick={() => !isHasty() && changeTopic(another)}>{t.learn.newTopic(t.learn.topics[another])}</button>}
+            <button type="button" className={`button ${another ? 'quiet' : 'primary'}`} onClick={() => !isHasty() && nextWord()}>{done ? t.learn.practise : t.nextWord}</button>
           </section>
         )}
       </div>

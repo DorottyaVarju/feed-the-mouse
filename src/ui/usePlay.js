@@ -86,6 +86,7 @@ export function usePlay({ first, language, data, onEnd }) {
   const onKey = useRef(null);
   useEffect(() => {
     onKey.current = (e) => {
+      if (document.querySelector('dialog[open]')) return;
       const letter = keyFor(e.key, language);
       if (!e.ctrlKey && !e.metaKey && !e.altKey && ALPHABETS[language].includes(letter)) tryLetter(letter);
     };

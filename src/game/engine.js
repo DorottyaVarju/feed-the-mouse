@@ -2,7 +2,8 @@
 import { keyFor } from './alphabet.js';
 import { WORDS } from './words/index.js';
 
-export const MISTAKE_LIMIT = { easy: 8, medium: 10, hard: 12 };
+// A longer word has more letters to hit, so it is harder only with fewer chances.
+export const CHANCES = { easy: 10, medium: 8, hard: 6 };
 
 // The key that reveals each letter of a word.
 export const keysOf = (word, language) => [...word].map((letter) => keyFor(letter, language));
@@ -31,7 +32,7 @@ export function newRound(language, category, level, seen, random) {
     word,
     keys: keysOf(word, language),
     guessed: [],
-    limit: MISTAKE_LIMIT[level],
+    limit: CHANCES[level],
   };
 }
 
@@ -48,7 +49,10 @@ export function guess(round, letter) {
   return { ...round, guessed: [...round.guessed, letter] };
 }
 
-// Words guessed one after the other. A word that was skipped neither counts nor breaks the streak.
+// Giving up a word after a wrong letter is a lost word. One without mistakes can be left freely.
+export const isGivenUp = ({ status, wrong }) => status === 'playing' && wrong > 0;
+
+// Words guessed one after the other.
 export function countStreak({ streak, bestStreak }, won) {
   const now = won ? streak + 1 : 0;
   return { streak: now, bestStreak: Math.max(bestStreak, now) };
