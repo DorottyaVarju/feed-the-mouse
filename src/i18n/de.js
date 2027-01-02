@@ -1,6 +1,8 @@
 export default {
   languageName: 'Deutsch',
   loading: 'Wird geladen',
+  skipStory: 'Überspringen',
+  story: 'Die kleine Maus hat Hunger. Sie sieht den Käse im Regal, kommt aber nicht heran. Da fällt ihr eine Leiter ein!',
   close: 'Schließen',
 
   hi: (name) => `Hallo, ${name}!`,
@@ -54,7 +56,7 @@ export default {
 
   settings: 'Einstellungen',
   language: 'Meine Sprache',
-  nickname: 'Spitzname für die Bestzeiten',
+  nickname: 'Spitzname',
   anonymous: 'Anonym',
   color: 'Farbe',
   colors: { brown: 'Braun', pink: 'Rosa', blue: 'Blau', green: 'Grün', purple: 'Lila' },
@@ -66,6 +68,17 @@ export default {
   keep: 'Behalten',
   delete: 'Löschen',
 
+  share: {
+    title: 'Teilen',
+    askGrownUp: 'Frag einen Erwachsenen! Wie viel ist das?',
+    missed: 'Das stimmt nicht ganz. Hier ist eine neue Aufgabe:',
+    next: 'Weiter',
+    send: 'Bild senden',
+    failed: 'Das hat nicht geklappt. Versuch es noch einmal!',
+    words: (n, inLanguage) => `Ich kann schon ${n} ${n === 1 ? 'Wort' : 'Wörter'} ${inLanguage}!`,
+    more: (n) => `… und ${n} ${n === 1 ? 'weiteres' : 'weitere'}!`,
+  },
+
   learn: {
     mode: 'Lernmodus',
     target: 'Ich lerne',
@@ -73,7 +86,11 @@ export default {
     inLanguage: { hu: 'auf Ungarisch', en: 'auf Englisch', es: 'auf Spanisch', de: 'auf Deutsch', fr: 'auf Französisch', it: 'auf Italienisch' },
     start: 'Los geht’s!',
     topics: { mixed: 'Gemischt', animals: 'Tiere', food: 'Essen', colors: 'Farben', numbers: 'Zahlen', family: 'Familie', body: 'Körper', clothes: 'Kleidung', school: 'Schule' },
-    known: 'Das kannst du schon',
+    myWords: 'Meine Wörter',
+    practising: 'Das üben wir noch',
+    noWords: 'Hier sammelst du deine Wörter. Lern gleich das erste!',
+    collected: 'Ein neues Wort für deine Sammlung!',
+    waiting: (n) => `${n === 1 ? 'Noch 1 Wort wartet' : `Noch ${n} Wörter warten`} auf dich!`,
     question: (word, inLanguage) => `${word} ${inLanguage}?`,
     listen: 'Anhören',
     help: 'Gib mir einen Buchstaben',

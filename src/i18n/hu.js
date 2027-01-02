@@ -1,6 +1,8 @@
 export default {
   languageName: 'Magyar',
   loading: 'Betöltés',
+  skipStory: 'Kihagyom',
+  story: 'Az egérke éhes. Meglátja a sajtot a polcon, de nem éri el. Aztán eszébe jut a létra!',
   close: 'Bezárás',
 
   hi: (name) => `Szia, ${name}!`,
@@ -34,7 +36,7 @@ export default {
   showHint: 'Súgást kérek',
   hideHint: 'Súgás elrejtése',
   blank: 'üres',
-  chancesLeft: () => 'esély maradt',
+  chancesLeft: () => 'esélyed maradt',
   cheers: (food) => [
     'Hurrá!', 'Juhú!', 'Hajrá!', 'Ez az!', 'Pacsi!', 'Szuper!', 'Jipijé!', 'De okos vagy!', 'Csak így tovább!',
     `Irány a ${food.name.toLowerCase()}!`, `Érzem a ${food.name.toLowerCase()} illatát!`, `${food.name}, jövünk már!`, `Nyam-nyam, ${food.name.toLowerCase()}!`,
@@ -43,7 +45,7 @@ export default {
     `Kész a létra! Irány a ${food.name.toLowerCase()}!`, 'Megépítettük! Nézd, hogy mászom!', `Várj meg, ${food.name.toLowerCase()}, már jövök!`, 'Hurrá! Már mászom is fel!',
   ],
   won: 'Sikerült!',
-  lost: 'Elfogytak az esélyek',
+  lost: 'Elfogytak az esélyeid',
   gotFood: (animal, food) => `${animal} megkapta a ${food.object}.`,
   stillHungry: (animal) => `${animal} még éhes. Próbálj ki egy másik szót!`,
   time: (time) => `Idő: ${time}.`,
@@ -54,7 +56,7 @@ export default {
 
   settings: 'Beállítások',
   language: 'Anyanyelv',
-  nickname: 'Becenév a legjobb időkhöz',
+  nickname: 'Becenév',
   anonymous: 'Névtelen',
   color: 'Szín',
   colors: { brown: 'Barna', pink: 'Rózsaszín', blue: 'Kék', green: 'Zöld', purple: 'Lila' },
@@ -66,6 +68,17 @@ export default {
   keep: 'Megtartom',
   delete: 'Törlés',
 
+  share: {
+    title: 'Megosztás',
+    askGrownUp: 'Ehhez kérj meg egy felnőttet! Mennyi ez?',
+    missed: 'Ez most nem jött ki. Itt egy másik:',
+    next: 'Tovább',
+    send: 'Kép küldése',
+    failed: 'Nem sikerült. Próbáld újra!',
+    words: (n, inLanguage) => `Már ${n} szót tudok ${inLanguage}!`,
+    more: (n) => `… és még ${n} szó!`,
+  },
+
   learn: {
     mode: 'Tanuló mód',
     target: 'Ezt tanulom',
@@ -73,7 +86,11 @@ export default {
     inLanguage: { hu: 'magyarul', en: 'angolul', es: 'spanyolul', de: 'németül', fr: 'franciául', it: 'olaszul' },
     start: 'Tanuljunk!',
     topics: { mixed: 'Vegyes', animals: 'Állatok', food: 'Ételek', colors: 'Színek', numbers: 'Számok', family: 'Család', body: 'Testrészek', clothes: 'Ruhák', school: 'Iskola' },
-    known: 'Ezt már tudod',
+    myWords: 'Szavaim',
+    practising: 'Még gyakoroljuk',
+    noWords: 'Itt gyűlnek majd a szavaid. Tanuljuk meg az elsőt!',
+    collected: 'Új szó a gyűjteményedben!',
+    waiting: (n) => `Még ${n} szó vár rád!`,
     question: (word, inLanguage) => `Hogy van ${inLanguage}: ${word}?`,
     listen: 'Meghallgatom',
     help: 'Kérek egy betűt',

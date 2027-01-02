@@ -64,6 +64,27 @@ export function record(progress, id, clean, day = today()) {
 
 export const knownCount = (words, progress) => words.filter(({ id }) => progress.words[id]?.known).length;
 
+// What the child's own word list shows. lessons: see lessonsFor; lesson: one topic, or 'mixed' for all of them.
+export function collection(lessons, lesson, progress) {
+  const all = lessons[lesson];
+  const isKnown = ({ id }) => progress.words[id]?.known;
+  const practising = all.filter((word) => progress.words[word.id] && !isKnown(word));
+  const count = knownCount(all, progress);
+  const topics = Object.keys(lessons)
+    .filter((topic) => (lesson === 'mixed' ? topic !== 'mixed' : topic === lesson))
+    .map((topic) => ({ topic, words: lessons[topic].filter(isKnown), total: lessons[topic].length }))
+    .filter(({ words }) => words.length > 0);
+  return { topics, practising, count, total: all.length, waiting: all.length - count - practising.length };
+}
+
+// The known words played last. One that was missed since then is taken only if there are not enough others.
+export function latestKnown(words, progress, count) {
+  const past = ({ id }) => progress.words[id];
+  return words.filter((word) => past(word)?.known)
+    .sort((a, b) => (past(b).box > 0) - (past(a).box > 0) || past(b).turn - past(a).turn)
+    .slice(0, count);
+}
+
 // Known words, counted in all languages together, earn outfits that can be worn on any day.
 export const REWARDS = {
   sunglasses: 5, flowers: 15, scarf: 30, party: 45, raincoat: 60, pumpkin: 80, valentine: 100, easter: 110, santa: 120,
@@ -74,10 +95,15 @@ const earned = (progress) => {
   return Object.keys(REWARDS).filter((outfit) => REWARDS[outfit] <= known);
 };
 
-export const outfitOf = (data) => (earned(data.progress).includes(data.outfit) ? data.outfit : outfitFor());
+const NOTHING = 'none'; // chosen by the child: the animal wears nothing extra
+
+export function outfitOf(data) {
+  if (data.outfit === NOTHING) return null;
+  return earned(data.progress).includes(data.outfit) ? data.outfit : outfitFor();
+}
 
 // null stands for the outfit of the day.
-export const wardrobe = (data, date) => [null, ...earned(data.progress).filter((outfit) => outfit !== outfitFor(date))];
+export const wardrobe = (data, date) => [null, ...earned(data.progress).filter((outfit) => outfit !== outfitFor(date)), NOTHING];
 
 // Only when there is something new to put on: today's own outfit is worn already.
 export const earnsReward = (before, after, date) => wardrobe({ progress: after }, date).length > wardrobe({ progress: before }, date).length;

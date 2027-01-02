@@ -1,6 +1,8 @@
 export default {
   languageName: 'Español',
   loading: 'Cargando',
+  skipStory: 'Saltar',
+  story: 'El ratoncito tiene hambre. Ve el queso en el estante, pero no llega. ¡Entonces piensa en una escalera!',
   close: 'Cerrar',
 
   hi: (name) => `¡Hola, ${name}!`,
@@ -54,7 +56,7 @@ export default {
 
   settings: 'Ajustes',
   language: 'Mi idioma',
-  nickname: 'Apodo para los mejores tiempos',
+  nickname: 'Apodo',
   anonymous: 'Anónimo',
   color: 'Color',
   colors: { brown: 'Marrón', pink: 'Rosa', blue: 'Azul', green: 'Verde', purple: 'Morado' },
@@ -66,6 +68,17 @@ export default {
   keep: 'Conservar',
   delete: 'Borrar',
 
+  share: {
+    title: 'Compartir',
+    askGrownUp: '¡Pide ayuda a un adulto! ¿Cuánto es?',
+    missed: 'No es correcto. Aquí tienes otra:',
+    next: 'Siguiente',
+    send: 'Enviar la imagen',
+    failed: 'No ha funcionado. ¡Inténtalo de nuevo!',
+    words: (n, inLanguage) => `¡Ya sé ${n} ${n === 1 ? 'palabra' : 'palabras'} ${inLanguage}!`,
+    more: (n) => `… ¡y ${n} más!`,
+  },
+
   learn: {
     mode: 'Modo de aprendizaje',
     target: 'Estoy aprendiendo',
@@ -73,7 +86,11 @@ export default {
     inLanguage: { hu: 'en húngaro', en: 'en inglés', es: 'en español', de: 'en alemán', fr: 'en francés', it: 'en italiano' },
     start: '¡A aprender!',
     topics: { mixed: 'Mezcla', animals: 'Animales', food: 'Comida', colors: 'Colores', numbers: 'Números', family: 'Familia', body: 'Cuerpo', clothes: 'Ropa', school: 'Escuela' },
-    known: 'Ya te las sabes',
+    myWords: 'Mis palabras',
+    practising: 'Seguimos practicando',
+    noWords: 'Aquí se guardarán tus palabras. ¡Vamos a aprender la primera!',
+    collected: '¡Una palabra nueva para tu colección!',
+    waiting: (n) => `¡Te ${n === 1 ? 'espera' : 'esperan'} ${n} ${n === 1 ? 'palabra' : 'palabras'} más!`,
     question: (word, inLanguage) => `¿${word} ${inLanguage}?`,
     listen: 'Escuchar',
     help: 'Dame una letra',

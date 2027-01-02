@@ -1,6 +1,8 @@
 export default {
   languageName: 'Italiano',
   loading: 'Caricamento',
+  skipStory: 'Salta',
+  story: 'Il topolino ha fame. Vede il formaggio sullo scaffale, ma non ci arriva. Poi gli viene in mente una scala!',
   close: 'Chiudi',
 
   hi: (name) => `Ciao, ${name}!`,
@@ -54,7 +56,7 @@ export default {
 
   settings: 'Impostazioni',
   language: 'La mia lingua',
-  nickname: 'Soprannome per i tempi migliori',
+  nickname: 'Soprannome',
   anonymous: 'Anonimo',
   color: 'Colore',
   colors: { brown: 'Marrone', pink: 'Rosa', blue: 'Blu', green: 'Verde', purple: 'Viola' },
@@ -66,6 +68,17 @@ export default {
   keep: 'Conserva',
   delete: 'Elimina',
 
+  share: {
+    title: 'Condividi',
+    askGrownUp: 'Chiedi aiuto a un adulto! Quanto fa?',
+    missed: 'Non è giusto. Eccone un’altra:',
+    next: 'Avanti',
+    send: 'Invia l’immagine',
+    failed: 'Non ha funzionato. Riprova!',
+    words: (n, inLanguage) => `So già ${n} ${n === 1 ? 'parola' : 'parole'} ${inLanguage}!`,
+    more: (n) => `… e ancora ${n}!`,
+  },
+
   learn: {
     mode: 'Modalità studio',
     target: 'Sto imparando',
@@ -73,7 +86,11 @@ export default {
     inLanguage: { hu: 'in ungherese', en: 'in inglese', es: 'in spagnolo', de: 'in tedesco', fr: 'in francese', it: 'in italiano' },
     start: 'Impariamo!',
     topics: { mixed: 'Misto', animals: 'Animali', food: 'Cibo', colors: 'Colori', numbers: 'Numeri', family: 'Famiglia', body: 'Corpo', clothes: 'Vestiti', school: 'Scuola' },
-    known: 'Queste le sai già',
+    myWords: 'Le mie parole',
+    practising: 'Ancora da ripassare',
+    noWords: 'Qui troverai le tue parole. Impariamo la prima!',
+    collected: 'Una parola nuova per la tua collezione!',
+    waiting: (n) => `Ti ${n === 1 ? 'aspetta' : 'aspettano'} ancora ${n} ${n === 1 ? 'parola' : 'parole'}!`,
     question: (word, inLanguage) => `${word} ${inLanguage}?`,
     listen: 'Ascolta',
     help: 'Dammi una lettera',

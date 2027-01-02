@@ -8,12 +8,14 @@ import { Home } from './ui/Home.jsx';
 import { Learn } from './ui/Learn.jsx';
 import { Loading } from './ui/Loading.jsx';
 import { Settings } from './ui/Settings.jsx';
+import { Story } from './ui/Story.jsx';
 
 export default function App() {
   const [data, setData] = useState(load);
   const [screen, setScreen] = useState('loading');
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const showStory = useCallback(() => setScreen('story'), []);
   const showHome = useCallback(() => setScreen('home'), []);
   const update = (changes) => setData((current) => ({ ...current, ...changes }));
 
@@ -34,7 +36,7 @@ export default function App() {
     back.current = () => {
       const sheet = document.querySelector('dialog[open]');
       if (sheet) sheet.close();
-      else if (screen === 'game') setScreen('home');
+      else if (screen === 'game' || screen === 'story') setScreen('home');
       else return false;
       return true;
     };
@@ -43,7 +45,8 @@ export default function App() {
 
   return (
     <TextContext value={TEXTS[data.language]}>
-      {screen === 'loading' && <Loading onDone={showHome} />}
+      {screen === 'loading' && <Loading language={data.language} onDone={showStory} />}
+      {screen === 'story' && <Story onDone={showHome} />}
       {screen === 'home' && (
         <Home data={data} update={update} onPlay={() => setScreen('game')} onSettings={() => setSettingsOpen(true)} />
       )}

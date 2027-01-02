@@ -22,6 +22,15 @@ export const EFFECTS = {
     });
     ['c6', 'e6', 'g6', 'c7', 'e7', 'g7'].forEach((note, i) => bell(ctx, out, at + 0.75 + i * 0.07, pitch(note), 0.09));
   },
+  // An empty stomach: a few soft bubbles.
+  hungry(ctx, out, at) {
+    [[0.5, 150], [0.64, 190], [0.8, 165], [1.1, 140], [1.24, 205], [1.38, 170]].forEach(([wait, frequency]) => {
+      tone(ctx, out, at + wait, { shape: 'sine', frequency, bend: [[0.09, frequency * 1.7]], loud: 0.4, rise: 0.015, length: 0.13 });
+    });
+  },
+  idea(ctx, out, at) {
+    ['g5', 'c6', 'e6', 'g6'].forEach((note, i) => bell(ctx, out, at + i * 0.09, pitch(note), 0.14));
+  },
   lost(ctx, out, at) {
     ['g4', 'e4', 'c4'].forEach((note, i) => marimba(ctx, out, at + 0.15 + i * 0.22, pitch(note), 0.35));
   },

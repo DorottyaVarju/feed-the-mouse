@@ -43,7 +43,7 @@ export function Settings({ data, update, onReset, onClose }) {
 
       <label className="field">
         <span>{t.nickname}</span>
-        <input type="text" maxLength={10} autoComplete="off" enterKeyHint="done" placeholder={t.anonymous} value={data.name}
+        <input type="text" maxLength={10} autoComplete="off" enterKeyHint="done" value={data.name}
           onChange={(e) => update({ name: e.target.value })}
           onKeyDown={(e) => e.key === 'Enter' && e.target.blur()} />
       </label>
