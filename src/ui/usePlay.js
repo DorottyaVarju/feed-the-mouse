@@ -9,6 +9,7 @@ import { play, quietMusic } from '../sound/index.js';
 
 const SPEECH_TIME = 1700;
 const TAP_PAUSE = 400; // ms in which a hasty second tap would land on what has just appeared under the finger
+const EATS_AFTER = 3800; // ms; the first bite in styles.css
 const END_TIME = 2; // seconds the music stays behind the sound of the end
 
 // A round with everything that reacts to it: the animal's mood and words, sounds, vibration, a real keyboard.
@@ -37,6 +38,16 @@ export function usePlay({ first, language, data, onEnd }) {
     const id = setTimeout(() => setSpeech(null), SPEECH_TIME);
     return () => clearTimeout(id);
   }, [speech]);
+
+  const won = state.status === 'won';
+  useEffect(() => {
+    if (!won) return undefined;
+    const id = setTimeout(() => {
+      quietMusic(END_TIME);
+      play('eat');
+    }, EATS_AFTER);
+    return () => clearTimeout(id);
+  }, [won, roundNumber]);
 
   const isHasty = () => performance.now() - changedAt.current < TAP_PAUSE;
 

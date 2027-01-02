@@ -1,6 +1,23 @@
-import { bell, marimba, pitch, tone } from './instruments.js';
+import { bell, marimba, pitch, puff, tone } from './instruments.js';
 
 const SCALE = ['c5', 'd5', 'e5', 'g5', 'a5', 'c6', 'd6', 'e6'];
+
+const between = (low, high) => low + Math.random() * (high - low);
+
+// Teeth in something crisp: many tiny cracks, fewer and softer towards the end.
+function crunch(ctx, out, at) {
+  for (let i = 0; i < 14; i++) {
+    const wait = Math.random() ** 1.4 * 0.13;
+    puff(ctx, out, at + wait, { frequency: between(1800, 5200), loud: between(0.45, 1.15) * (1 - wait * 4), rise: 0.001, length: between(0.012, 0.03) });
+  }
+}
+
+// Lips that come apart.
+function smack(ctx, out, at, loud) {
+  puff(ctx, out, at, { frequency: 1100, loud: 1.1 * loud, rise: 0.004, length: 0.05 });
+  puff(ctx, out, at + 0.035, { frequency: 2600, loud: 1.3 * loud, rise: 0.002, length: 0.035 });
+  tone(ctx, out, at + 0.03, { frequency: 420, bend: [[0.045, 1250]], loud: 0.28 * loud, rise: 0.006, length: 0.06 });
+}
 
 // Every sound: (ctx, out, at, detail) => void
 export const EFFECTS = {
@@ -21,6 +38,14 @@ export const EFFECTS = {
       tone(ctx, out, at + wait, { shape: 'triangle', frequency: pitch(note), loud: 0.13, rise: 0.02, length: wait === 0.5 ? 0.2 : 1.1 });
     });
     ['c6', 'e6', 'g6', 'c7', 'e7', 'g7'].forEach((note, i) => bell(ctx, out, at + 0.75 + i * 0.07, pitch(note), 0.09));
+  },
+  // Three bites, half a second apart like in styles.css.
+  eat(ctx, out, at) {
+    [0, 0.5, 1].forEach((bite) => {
+      crunch(ctx, out, at + bite);
+      smack(ctx, out, at + bite + 0.15, 1);
+      smack(ctx, out, at + bite + 0.33, 0.6);
+    });
   },
   // An empty stomach: a few soft bubbles.
   hungry(ctx, out, at) {
