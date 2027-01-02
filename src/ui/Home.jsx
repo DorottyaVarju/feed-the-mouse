@@ -1,11 +1,13 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ANIMALS, Animal } from '../art/Animal.jsx';
 import { knownCount, learnedLanguage, outfitOf, progressIn, wardrobe } from '../game/learning/index.js';
 import { lessonsFor, LESSON_TOPICS } from '../game/learning/words.js';
 import { CATEGORIES, LEVELS } from '../game/words/index.js';
 import { useText } from '../i18n/index.js';
-import { IconButton } from './Icon.jsx';
+import { Icon, IconButton } from './Icon.jsx';
+import { Share } from './Share.jsx';
 import { Switch } from './Switch.jsx';
+import { Progress, Words } from './Words.jsx';
 
 const KINDS = Object.keys(ANIMALS);
 const SWIPE = 40;
@@ -26,22 +28,22 @@ function Choice({ legend, name, options, labels, value, onChange }) {
   );
 }
 
-function Known({ data, language }) {
+function Known({ data, language, onOpen }) {
   const t = useText();
   const words = lessonsFor(data.language, language)[data.lesson];
   const count = knownCount(words, progressIn(data, language));
-  const total = words.length;
   return (
-    <div className="known">
-      <p><span>{t.learn.known}</span><span>{count} / {total}</span></p>
-      <div className="known-track" aria-hidden="true"><div style={{ width: `${(count / total) * 100}%` }} /></div>
-    </div>
+    <button type="button" className="known" onClick={onOpen}>
+      <Progress label={t.learn.myWords} count={count} total={words.length}><Icon name="next" /></Progress>
+    </button>
   );
 }
 
 export function Home({ data, update, onPlay, onSettings }) {
   const t = useText();
   const startX = useRef(null);
+  const [sharing, setSharing] = useState(false);
+  const [showsWords, setShowsWords] = useState(false);
   const step = (by) => update({ animal: KINDS[(KINDS.indexOf(data.animal) + by + KINDS.length) % KINDS.length] });
 
   const endSwipe = (e) => {
@@ -54,6 +56,7 @@ export function Home({ data, update, onPlay, onSettings }) {
   const titleLength = Math.max(...KINDS.map((kind) => `${t.feed} ${t.animals[kind].fed}`.length));
 
   const learned = learnedLanguage(data);
+  const known = data.learning ? knownCount(lessonsFor(data.language, learned).mixed, progressIn(data, learned)) : 0;
   const outfits = wardrobe(data);
   const changeOutfit = () => update({ outfit: outfits[(Math.max(outfits.indexOf(data.outfit), 0) + 1) % outfits.length] });
 
@@ -61,7 +64,8 @@ export function Home({ data, update, onPlay, onSettings }) {
     <main className="screen home">
       <header className="topbar">
         <p className="greeting">{data.name.trim() && t.hi(data.name.trim())}</p>
-        {outfits.length > 1 && <IconButton icon="outfit" label={t.changeOutfit} onClick={changeOutfit} />}
+        {known > 0 && <IconButton icon="share" label={t.share.title} onClick={() => setSharing(true)} />}
+        <IconButton icon="outfit" label={t.changeOutfit} onClick={changeOutfit} />
         <IconButton icon="settings" label={t.settings} onClick={onSettings} />
       </header>
 
@@ -80,7 +84,7 @@ export function Home({ data, update, onPlay, onSettings }) {
         {data.learning ? (
           <>
             <Choice legend={`${t.learn.target}: ${t.learn.languages[learned]}`} name="lesson" options={LESSON_TOPICS} labels={t.learn.topics} value={data.lesson} onChange={(lesson) => update({ lesson })} />
-            <Known data={data} language={learned} />
+            <Known data={data} language={learned} onOpen={() => setShowsWords(true)} />
           </>
         ) : (
           <>
@@ -91,6 +95,9 @@ export function Home({ data, update, onPlay, onSettings }) {
         )}
         <button type="button" className="button primary" onClick={onPlay}>{data.learning ? t.learn.start : t.play}</button>
       </div>
+
+      {showsWords && <Words data={data} onClose={() => setShowsWords(false)} />}
+      {sharing && <Share data={data} known={known} onClose={() => setSharing(false)} />}
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { describe as suite, expect, test } from 'vitest';
 import { LANGUAGES, phoneLanguage, TEXTS } from '../i18n/index.js';
 import { ALPHABETS, keyFor } from './alphabet.js';
-import { earnsReward, isClean, knownCount, learnedLanguage, newLesson, outfitOf, pickWord as pickLesson, record, speakInstead, wardrobe } from './learning/index.js';
+import { collection, earnsReward, isClean, knownCount, latestKnown, learnedLanguage, newLesson, outfitOf, pickWord as pickLesson, record, speakInstead, wardrobe } from './learning/index.js';
 import { lessonsFor, LESSON_TOPICS } from './learning/words.js';
 import { addBestTime, describe, formatTime, gameKeyFor, guess, keysOf, markSeen, newRound, pickWord } from './engine.js';
 import { HINTS, hintFor } from './hints/index.js';
@@ -9,6 +9,8 @@ import { easterSunday, outfitFor } from './season.js';
 import { pickLine } from './speech.js';
 import { defaults, restore } from './storage.js';
 import { WORDS } from './words/index.js';
+import { newSum } from '../share/index.js';
+import { wrap } from '../share/picture.js';
 import { EFFECTS } from '../sound/effects.js';
 import { pitch } from '../sound/instruments.js';
 import { CHORDS, TUNE } from '../sound/music.js';
@@ -203,13 +205,31 @@ suite('learning', () => {
     expect(earnsReward(known(29), known(30), new Date(2027, 6, 5))).toBe(true);
   });
 
+  test('the word list shows what is known and practised, and keeps the rest a secret', () => {
+    const word = (id) => ({ id });
+    const lessons = { mixed: ['a', 'c', 'b', 'd'].map(word), animals: ['a', 'b'].map(word), food: ['c', 'd'].map(word) };
+    const progress = { turn: 9, words: { a: { box: 0, known: true }, c: { box: 0, known: false } } };
+    expect(collection(lessons, 'mixed', progress)).toEqual({
+      topics: [{ topic: 'animals', words: [{ id: 'a' }], total: 2 }], practising: [{ id: 'c' }], count: 1, total: 4, waiting: 2,
+    });
+    expect(collection(lessons, 'food', progress)).toEqual({ topics: [], practising: [{ id: 'c' }], count: 0, total: 2, waiting: 1 });
+  });
+
+  test('the words on the shared picture are the latest known ones', () => {
+    const words = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }));
+    const progress = { turn: 9, words: { a: { box: 1, turn: 3, known: true }, b: { box: 0, turn: 12, known: true }, c: { box: 2, turn: 8, known: true }, d: { box: 0, turn: 13, known: false } } };
+    expect(latestKnown(words, progress, 2).map(({ id }) => id)).toEqual(['c', 'a']);
+    expect(latestKnown(words, progress, 3).map(({ id }) => id)).toEqual(['c', 'a', 'b']);
+  });
+
   test('known words of all languages earn outfits together', () => {
-    expect(wardrobe({ progress: {} })).toEqual([null]);
+    expect(wardrobe({ progress: {} })).toEqual([null, 'none']);
     const before = { en: learnAll(animals.slice(0, 3)), de: learnAll(animals.slice(0, 1)) };
     const after = { ...before, de: learnAll(animals.slice(0, 2)) };
     expect(earnsReward(before, after, new Date(2027, 0, 5))).toBe(true);
     expect(outfitOf({ progress: before, outfit: 'sunglasses' })).toBe(outfitFor());
     expect(outfitOf({ progress: after, outfit: 'sunglasses' })).toBe('sunglasses');
+    expect(outfitOf({ progress: after, outfit: 'none' })).toBe(null);
   });
 });
 
@@ -273,5 +293,21 @@ suite('saved data', () => {
 
   test('progress from the first learning version belongs to English', () => {
     expect(restore({ progress: { turn: 4, words: { cat: word } } }).progress).toEqual({ en: { turn: 4, words: { cat: word } } });
+  });
+});
+
+suite('sharing', () => {
+  test('the sum is for a grown-up, and its answer is right', () => {
+    for (const random of [() => 0, () => 0.5, () => 0.999]) {
+      const { question, answer } = newSum(random);
+      const [a, b] = question.split(' × ').map(Number);
+      expect(a * b).toBe(answer);
+      expect(a).toBeGreaterThan(12);
+    }
+  });
+
+  test('a long sentence is broken between words', () => {
+    expect(wrap('Már 25 szót tudok angolul!', (line) => line.length <= 14)).toEqual(['Már 25 szót', 'tudok angolul!']);
+    expect(wrap('Hosszúszó', () => false)).toEqual(['Hosszúszó']);
   });
 });

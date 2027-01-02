@@ -258,34 +258,31 @@ label:has(input:not([type='text']):focus-visible) {
 .loading-mouse {
   width: 288px;
 }
-.loading-track {
-  position: absolute;
-  top: calc(50% + 168px);
-  left: 50%;
-  width: min(260px, 70%);
-  height: 20px;
-  margin-left: calc(min(260px, 70%) / -2);
-  border: 3px solid var(--ink);
-  border-radius: 10px;
-  background: var(--paper);
-}
-.loading-fill {
-  height: 100%;
-  border-radius: 7px;
-  background: #ffc938;
-  transform-origin: 0 50%;
-  animation: load-fill var(--shown-for) ease-in-out both;
-}
 .loading-cheese {
   position: absolute;
-  inset: 0;
-  animation: load-cheese var(--shown-for) ease-in-out both;
+  top: calc(50% + 92px);
+  left: 50%;
+  width: 104px;
+  margin-left: -52px;
 }
-.loading-cheese svg {
+.loading-percent {
   position: absolute;
-  left: -29px;
-  top: -25px;
-  width: 58px;
+  top: calc(50% + 200px);
+  left: 50%;
+  width: 104px;
+  margin-left: -52px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.loading-plate {
+  fill: var(--paper);
+  opacity: 0.35;
+}
+.slice {
+  animation: slice-in 0.25s var(--spring) calc(var(--i) * var(--slice-time)) backwards;
 }
 
 .made-by {
@@ -304,6 +301,143 @@ label:has(input:not([type='text']):focus-visible) {
 .made-by svg {
   width: 38px;
   height: 38px;
+}
+
+/* ---------- Story ---------- */
+
+.story {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--wall);
+}
+.story-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: fade-in 0.4s ease-out;
+  transition: opacity 0.25s;
+}
+.is-leaving .story-scene {
+  opacity: 0;
+}
+.wall {
+  fill: var(--wall);
+}
+.brick {
+  fill: var(--brick);
+}
+.skip-story {
+  position: absolute;
+  top: calc(var(--top) + 12px);
+  right: 12px;
+  min-height: 48px;
+  padding: 8px 20px;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pupil,
+.story .head {
+  transition: transform 0.35s ease-out;
+}
+.story .head {
+  animation: none;
+}
+.story-hungry .story-hopper {
+  animation: rumble 0.5s linear 0.5s, rumble 0.5s linear 1.1s;
+}
+.rumbles {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: rumble-lines 0.6s ease-in-out 0.5s 3 both;
+}
+.story-surprised .story-hopper {
+  animation: startle 0.35s ease-out;
+}
+.story-surprised .head {
+  transform: rotate(15deg);
+}
+.story-determined .head,
+.story-reach .head {
+  transform: rotate(-13deg);
+}
+.glints {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6px;
+  stroke-linecap: round;
+  animation: fade-in 0.35s ease-in-out 0.5s 4 alternate backwards;
+}
+.story-walker {
+  transition: transform 1s linear;
+}
+.story-reach .story-walker {
+  transform: translateX(104px);
+}
+.story-reach .story-hopper {
+  animation: step-along 0.25s ease-in-out 4 alternate, leap 0.8s ease-in-out 1.15s 2;
+}
+/* Behind the turned head this arm looks like a stick. */
+.story .far-arm {
+  display: none;
+}
+.story-reach .arm {
+  transform: translate(26px, -8px) rotate(-38deg);
+  transition-delay: 1s;
+}
+.story-think .story-hopper {
+  animation: step-along 0.25s ease-in-out 4 alternate;
+}
+.story-turner {
+  transform-origin: 96px 0;
+}
+.story-think .story-turner {
+  animation: face-left 1s step-end;
+}
+.story-think .head {
+  transform: rotate(-7deg);
+}
+.story-think .arm {
+  transform: translate(14px, -14px) rotate(-48deg);
+}
+.story-idea .story-hopper {
+  animation: leap 0.55s ease-in-out 0.25s 3;
+}
+.story-idea .arm {
+  transform: translate(26px, -8px) rotate(-38deg);
+}
+.thought-part {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.story-think .thought-part {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.3s var(--spring) 1.2s backwards;
+}
+.story-think .thought-part:nth-child(2) {
+  animation-delay: 1.4s;
+}
+.story-think .thought-part:nth-child(3) {
+  animation-delay: 1.6s;
+}
+.thought-dot {
+  fill: var(--ink);
+  animation: fade-in 0.3s ease-out calc(2s + var(--i) * 0.45s) backwards;
+}
+.thought-ladder {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.45s var(--spring);
 }
 
 /* ---------- Home ---------- */
@@ -392,17 +526,36 @@ label:has(input:not([type='text']):focus-visible) {
   display: grid;
   gap: 4px;
 }
-.known p {
+button.known {
+  width: 100%;
+  padding: 4px 0;
+  background: none;
+  text-align: left;
+}
+.known-line {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
+}
+.known-line > :last-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.known-line svg {
+  width: 18px;
+  height: 18px;
 }
 .known-track {
+  display: block;
   height: 14px;
   border-radius: 7px;
   background: var(--tint);
   overflow: hidden;
 }
-.known-track div {
+.known-track span {
+  display: block;
   height: 100%;
   border-radius: 7px;
   background: var(--accent);
@@ -632,9 +785,14 @@ label:has(input:not([type='text']):focus-visible) {
 .sheet-body {
   display: grid;
   gap: 18px;
-  padding: 16px 20px calc(var(--bottom) + 22px);
+  padding: 0 20px calc(var(--bottom) + 22px);
 }
 .sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 16px 0 6px;
+  background: var(--paper);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -665,10 +823,6 @@ label:has(input:not([type='text']):focus-visible) {
   font-size: 20px;
   user-select: text;
   -webkit-user-select: text;
-}
-.field input::placeholder {
-  color: var(--ink);
-  opacity: 0.6;
 }
 
 .segments {
@@ -733,6 +887,65 @@ label:has(input:not([type='text']):focus-visible) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.words {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.words li > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--tint);
+  text-align: left;
+}
+.words li > * > span {
+  display: block;
+  min-width: 0;
+}
+.words svg {
+  flex: none;
+  color: var(--accent);
+}
+.words b {
+  font-weight: 600;
+  color: var(--accent);
+}
+.words-waiting {
+  text-align: center;
+}
+
+.grown-up {
+  display: grid;
+  gap: 12px;
+}
+.grown-up b {
+  display: block;
+  padding-bottom: 8px;
+  font-size: 32px;
+}
+.share-picture {
+  width: min(100%, 44vh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--tint);
+}
+.share-picture img {
+  display: block;
+  width: 100%;
+}
+.button:disabled {
+  opacity: 0.5;
 }
 
 .times {
@@ -865,12 +1078,8 @@ label:has(input:not([type='text']):focus-visible) {
 @keyframes fade-in {
   from { opacity: 0; }
 }
-@keyframes load-fill {
-  from { transform: scaleX(0); }
-}
-@keyframes load-cheese {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
+@keyframes slice-in {
+  from { transform: translateY(-22px) scale(0.7); opacity: 0; }
 }
 @keyframes pop {
   from { transform: scale(0.6); opacity: 0; }
@@ -894,6 +1103,26 @@ label:has(input:not([type='text']):focus-visible) {
 @keyframes shake {
   25% { transform: rotate(-6deg); }
   75% { transform: rotate(6deg); }
+}
+@keyframes rumble {
+  20%, 60% { transform: translateX(-2.5px); }
+  40%, 80% { transform: translateX(2.5px); }
+}
+@keyframes rumble-lines {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+@keyframes startle {
+  40% { transform: translateY(-14px); }
+}
+@keyframes step-along {
+  to { transform: translateY(-6px); }
+}
+@keyframes leap {
+  45% { transform: translateY(-38px); }
+}
+@keyframes face-left {
+  from { transform: scaleX(-1); }
 }
 @keyframes climb {
   0% { transform: translate(0, 0); }
@@ -938,6 +1167,16 @@ label:has(input:not([type='text']):focus-visible) {
   .chances strong { font-size: 22px; }
   .picker { min-height: 120px; }
   .stage { min-height: 150px; }
+}
+
+/* No room for the cheese above the signature: smaller, then beside the mouse */
+@media (max-height: 600px) {
+  .loading-cheese { width: 76px; margin-left: -38px; }
+  .loading-percent { top: calc(50% + 171px); }
+}
+@media (max-height: 520px) {
+  .loading-cheese { top: calc(50% - 22px); margin-left: 76px; }
+  .loading-percent { top: calc(50% + 58px); margin-left: 62px; }
 }
 
 /* Tablets and wide windows */

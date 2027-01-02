@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SharePlugin.class);
         registerPlugin(VoicePlugin.class);
         super.onCreate(savedInstanceState);
         // The room stays visible behind the transparent web page until the game draws itself.

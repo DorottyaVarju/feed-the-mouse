@@ -2,6 +2,8 @@
 export default {
   languageName: 'Français',
   loading: 'Chargement',
+  skipStory: 'Passer',
+  story: 'La petite souris a faim. Elle voit le fromage sur l’étagère, mais ne peut pas l’atteindre. Puis elle pense à une échelle\u00a0!',
   close: 'Fermer',
 
   hi: (name) => `Salut, ${name}\u00a0!`,
@@ -55,7 +57,7 @@ export default {
 
   settings: 'Réglages',
   language: 'Ma langue',
-  nickname: 'Surnom pour les meilleurs temps',
+  nickname: 'Surnom',
   anonymous: 'Anonyme',
   color: 'Couleur',
   colors: { brown: 'Marron', pink: 'Rose', blue: 'Bleu', green: 'Vert', purple: 'Violet' },
@@ -67,6 +69,17 @@ export default {
   keep: 'Garder',
   delete: 'Effacer',
 
+  share: {
+    title: 'Partager',
+    askGrownUp: 'Demande à un adulte\u00a0! Combien ça fait\u00a0?',
+    missed: 'Ce n’est pas ça. En voici un autre\u00a0:',
+    next: 'Suivant',
+    send: 'Envoyer l’image',
+    failed: 'Ça n’a pas marché. Essaie encore\u00a0!',
+    words: (n, inLanguage) => `Je connais déjà ${n} ${n === 1 ? 'mot' : 'mots'} ${inLanguage}\u00a0!`,
+    more: (n) => `… et ${n} ${n === 1 ? 'autre' : 'autres'}\u00a0!`,
+  },
+
   learn: {
     mode: 'Mode apprentissage',
     target: 'J’apprends',
@@ -74,7 +87,11 @@ export default {
     inLanguage: { hu: 'en hongrois', en: 'en anglais', es: 'en espagnol', de: 'en allemand', fr: 'en français', it: 'en italien' },
     start: 'On apprend\u00a0!',
     topics: { mixed: 'Mélange', animals: 'Animaux', food: 'Aliments', colors: 'Couleurs', numbers: 'Nombres', family: 'Famille', body: 'Corps', clothes: 'Habits', school: 'École' },
-    known: 'Mots que tu connais déjà',
+    myWords: 'Mes mots',
+    practising: 'Encore à travailler',
+    noWords: 'Tes mots seront rassemblés ici. Apprenons le premier\u00a0!',
+    collected: 'Un nouveau mot dans ta collection\u00a0!',
+    waiting: (n) => `Encore ${n} ${n === 1 ? 'mot t’attend' : 'mots t’attendent'}\u00a0!`,
     question: (word, inLanguage) => `${word} ${inLanguage}\u00a0?`,
     listen: 'Écouter',
     help: 'Donne-moi une lettre',

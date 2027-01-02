@@ -1,6 +1,8 @@
 export default {
   languageName: 'English',
   loading: 'Loading',
+  skipStory: 'Skip',
+  story: 'The little mouse is hungry. It sees the cheese on the shelf but cannot reach it. Then it thinks of a ladder!',
   close: 'Close',
 
   hi: (name) => `Hi, ${name}!`,
@@ -55,7 +57,7 @@ export default {
 
   settings: 'Settings',
   language: 'My language',
-  nickname: 'Nickname for the best times',
+  nickname: 'Nickname',
   anonymous: 'Anonymous',
   color: 'Colour',
   colors: { brown: 'Brown', pink: 'Pink', blue: 'Blue', green: 'Green', purple: 'Purple' },
@@ -67,6 +69,17 @@ export default {
   keep: 'Keep them',
   delete: 'Delete',
 
+  share: {
+    title: 'Share',
+    askGrownUp: 'Ask a grown-up for help! How much is this?',
+    missed: 'Not quite. Here is another one:',
+    next: 'Next',
+    send: 'Send the picture',
+    failed: 'That did not work. Try again!',
+    words: (n, inLanguage) => `I know ${n} ${n === 1 ? 'word' : 'words'} ${inLanguage}!`,
+    more: (n) => `… and ${n} more!`,
+  },
+
   learn: {
     mode: 'Learning mode',
     target: 'I am learning',
@@ -74,7 +87,11 @@ export default {
     inLanguage: { hu: 'in Hungarian', en: 'in English', es: 'in Spanish', de: 'in German', fr: 'in French', it: 'in Italian' },
     start: 'Let’s learn!',
     topics: { mixed: 'Mixed', animals: 'Animals', food: 'Food', colors: 'Colours', numbers: 'Numbers', family: 'Family', body: 'Body', clothes: 'Clothes', school: 'School' },
-    known: 'You know these',
+    myWords: 'My words',
+    practising: 'Still practising',
+    noWords: 'Your words will be collected here. Let’s learn the first one!',
+    collected: 'A new word for your collection!',
+    waiting: (n) => `${n} more ${n === 1 ? 'word is' : 'words are'} waiting for you!`,
     question: (word, inLanguage) => `${word} ${inLanguage}?`,
     listen: 'Listen',
     help: 'Give me a letter',

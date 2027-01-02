@@ -119,6 +119,16 @@ const MOUSE_MOUTHS = {
   idle: 'M672 466q22 22 44 2',
   happy: 'M669 432a33 33 0 0 0 54 29',
   sad: 'M672 478q22-22 44-3',
+  // Only the mouse has a story to act in.
+  surprised: 'M694 448a13 16 0 1 0 .1 0Z',
+  determined: 'M664 450q28 30 58-6',
+  thinking: 'M670 470q12-12 23-3t24-5',
+};
+const BROWS = {
+  sad: 'M548 262q24-20 54-18',
+  surprised: 'M548 250q34-30 76-12',
+  determined: 'M556 262q32-20 70-4',
+  thinking: 'M550 256q30-22 70-20',
 };
 const MOUTHS = {
   idle: 'M705 406q30 26 52-14q4 12 13 17',
@@ -163,7 +173,8 @@ function Snout({ kind, mood }) {
 
 // Every animal shares one skeleton, so every outfit fits every animal.
 // Outfits are painted after the part they sit on, so the animal never hides them.
-export function AnimalShapes({ kind, mood = 'idle', outfit }) {
+// look: how far the pupil moves from its usual place, [x, y].
+export function AnimalShapes({ kind, mood = 'idle', outfit, look }) {
   const coat = COATS[kind];
   const body = coat.body ?? coat.fur;
   const inCoat = outfit === 'raincoat';
@@ -173,7 +184,7 @@ export function AnimalShapes({ kind, mood = 'idle', outfit }) {
       <g transform={PLACE}>
         <Outlined color={coat.line}>
           <Tail kind={kind} coat={coat} />
-          <Paw x={575} y={612} color={coat.farArm} />
+          <g className="far-arm"><Paw x={575} y={612} color={coat.farArm} /></g>
           <Paw x={508} y={758} color={coat.farFoot} />
           <path d="M545 428c84 0 146 60 146 138S628 706 545 706 392 644 392 558s69-130 153-130Z" fill={body} />
           <Paw x={420} y={758} color={coat.near} shade={coat.nearShade ?? coat.shade} />
@@ -203,10 +214,12 @@ export function AnimalShapes({ kind, mood = 'idle', outfit }) {
           )}
           <g className="blink">
             <circle cx="595" cy="332" r="47" fill="#fff" />
-            <circle cx="614" cy="313" r="20" fill="#161214" />
-            <circle cx="621" cy="305" r="6" fill="#fff" />
+            <g className="pupil" style={look && { transform: `translate(${look[0]}px, ${look[1]}px)` }}>
+              <circle cx="614" cy="313" r="20" fill="#161214" />
+              <circle cx="621" cy="305" r="6" fill="#fff" />
+            </g>
           </g>
-          {mood === 'sad' && <path d="M548 262q24-20 54-18" {...line(kind === 'panda' ? '#161616' : coat.shade, 11)} />}
+          {BROWS[mood] && <path d={BROWS[mood]} {...line(kind === 'panda' ? '#161616' : mood === 'sad' ? coat.shade : coat.line, mood === 'sad' ? 11 : 14)} />}
           <Snout kind={kind} mood={mood} />
         </g>
         <OnEyes outfit={outfit} />

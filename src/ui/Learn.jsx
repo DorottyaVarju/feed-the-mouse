@@ -39,7 +39,7 @@ export function Learn({ data, update, onHome }) {
     onEnd: (after) => {
       const clean = isClean(after, helped);
       const next = { ...data.progress, [language]: record(progress, round.id, clean) };
-      setEnding(earnsReward(data.progress, next) ? t.learn.reward : clean ? t.learn.learned : t.learn.again);
+      setEnding(earnsReward(data.progress, next) ? t.learn.reward : !clean ? t.learn.again : progress.words[round.id]?.known ? t.learn.learned : t.learn.collected);
       update({ progress: next });
       if (voice) saying.current = setTimeout(() => !document.hidden && say(), data.sounds ? SAY_AFTER : 0);
     },
