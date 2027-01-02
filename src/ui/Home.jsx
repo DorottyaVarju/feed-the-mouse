@@ -6,7 +6,6 @@ import { CATEGORIES, LEVELS } from '../game/words/index.js';
 import { useText } from '../i18n/index.js';
 import { Icon, IconButton } from './Icon.jsx';
 import { Share } from './Share.jsx';
-import { Switch } from './Switch.jsx';
 import { Progress, Words } from './Words.jsx';
 
 const KINDS = Object.keys(ANIMALS);
@@ -90,7 +89,7 @@ export function Home({ data, update, onPlay, onSettings }) {
           <>
             <Choice legend={t.topic} name="category" options={CATEGORIES} labels={t.categories} value={data.category} onChange={(category) => update({ category })} />
             <Choice legend={t.level} name="level" options={LEVELS} labels={t.levels} value={data.level} onChange={(level) => update({ level })} />
-            <Switch label={t.clock} checked={data.timer} onChange={(timer) => update({ timer })} />
+            {data.bestStreak > 0 && <p className="known-line"><span>{t.bestStreak}</span><b>{data.bestStreak}</b></p>}
           </>
         )}
         <button type="button" className="button primary" onClick={onPlay}>{data.learning ? t.learn.start : t.play}</button>

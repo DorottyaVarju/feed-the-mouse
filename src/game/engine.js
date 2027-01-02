@@ -48,13 +48,8 @@ export function guess(round, letter) {
   return { ...round, guessed: [...round.guessed, letter] };
 }
 
-// Adds a result to a top 10 list. rank is 0 when it did not make the list.
-export function addBestTime(list, entry) {
-  const sorted = [...list, entry].sort((a, b) => a.time - b.time).slice(0, 10);
-  return { list: sorted, rank: sorted.indexOf(entry) + 1 };
-}
-
-export function formatTime(seconds) {
-  const rest = String(seconds % 60).padStart(2, '0');
-  return `${Math.floor(seconds / 60)}:${rest}`;
+// Words guessed one after the other. A word that was skipped neither counts nor breaks the streak.
+export function countStreak({ streak, bestStreak }, won) {
+  const now = won ? streak + 1 : 0;
+  return { streak: now, bestStreak: Math.max(bestStreak, now) };
 }

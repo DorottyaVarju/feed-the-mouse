@@ -12,12 +12,12 @@ const DEFAULTS = {
   animal: 'mouse',
   category: 'mixed',
   level: 'easy',
-  timer: false,
   theme: 'brown',
   music: true,
   sounds: true,
   vibration: true,
-  bestTimes: {},
+  streak: 0,
+  bestStreak: 0,
   seen: {},
   learning: false,
   learned: 'en',
@@ -54,7 +54,9 @@ export function restore(saved) {
   const progress = isProgress(data.progress) ? { en: data.progress } : only(data.progress, isProgress);
   data.progress = Object.fromEntries(Object.entries(progress).map(([language, one]) => [language, { ...one, words: only(one.words, isWord) }]));
   data.seen = only(data.seen, Array.isArray);
-  data.bestTimes = only(data.bestTimes, Array.isArray);
+  for (const key of ['streak', 'bestStreak']) {
+    if (!Number.isInteger(data[key]) || data[key] < 0) data[key] = DEFAULTS[key];
+  }
   return data;
 }
 

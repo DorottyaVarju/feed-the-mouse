@@ -1,29 +1,8 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+// The words to learn were recorded in advance (scripts/make-voices.mjs), so they sound the same on every phone.
+let saying = null;
 
-// Android's web view cannot speak, so the app has a small plugin for it (VoicePlugin.java).
-const Voice = registerPlugin('Voice');
-const isNative = Capacitor.isNativePlatform();
-
-const ACCENTS = { hu: 'hu-HU', en: 'en-GB', es: 'es-ES', de: 'de-DE', fr: 'fr-FR', it: 'it-IT' };
-
-// False when the phone has no voice for the language.
-export async function canSpeak(language) {
-  if (!isNative) return 'speechSynthesis' in window;
-  try {
-    return (await Voice.available({ language: ACCENTS[language] })).available;
-  } catch {
-    return false;
-  }
-}
-
-export function speak(text, language) {
-  if (isNative) {
-    Voice.speak({ text, language: ACCENTS[language] }).catch(() => {});
-    return;
-  }
-  const words = new SpeechSynthesisUtterance(text);
-  words.lang = ACCENTS[language];
-  words.rate = 0.85;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(words);
+export function speak(id, language) {
+  saying?.pause();
+  saying = new Audio(`./voices/${language}/${id}.ogg`);
+  saying.play().catch(() => {}); // blocked, or another word was asked for meanwhile
 }

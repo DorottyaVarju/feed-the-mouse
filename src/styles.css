@@ -574,14 +574,12 @@ button.known {
   display: block;
   font-size: 14px;
 }
-.clock {
+.streak {
   position: absolute;
   z-index: 1;
   top: 4px;
   right: 20px;
-  font-size: 21px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .stage {
@@ -804,9 +802,6 @@ button.known {
 .sheet-header .icon-button {
   background: var(--tint);
 }
-.sheet-note {
-  margin-top: -18px;
-}
 
 .field > span,
 .field > legend {
@@ -896,7 +891,7 @@ button.known {
   padding: 0;
   list-style: none;
 }
-.words li > * {
+.words button {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -907,7 +902,7 @@ button.known {
   background: var(--tint);
   text-align: left;
 }
-.words li > * > span {
+.words button > span {
   display: block;
   min-width: 0;
 }
@@ -946,29 +941,6 @@ button.known {
 }
 .button:disabled {
   opacity: 0.5;
-}
-
-.times {
-  list-style: none;
-  padding: 0;
-  counter-reset: place;
-}
-.times li {
-  counter-increment: place;
-  display: flex;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 2px solid var(--tint);
-  font-variant-numeric: tabular-nums;
-}
-.times li::before {
-  content: counter(place);
-  min-width: 24px;
-  font-weight: 700;
-  color: var(--accent);
-}
-.times li span:first-child {
-  flex: 1;
 }
 
 /* ---------- Animal ---------- */

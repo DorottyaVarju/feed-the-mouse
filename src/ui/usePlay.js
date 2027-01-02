@@ -13,7 +13,7 @@ const END_TIME = 2; // seconds the music stays behind the sound of the end
 
 // A round with everything that reacts to it: the animal's mood and words, sounds, vibration, a real keyboard.
 // speech: { line, stays }. A line that stays is shown until the next letter.
-export function usePlay({ first, language, data, paused = false, onEnd }) {
+export function usePlay({ first, language, data, onEnd }) {
   const t = useText();
   const [round, setRound] = useState(first);
   const [roundNumber, setRoundNumber] = useState(1);
@@ -76,7 +76,7 @@ export function usePlay({ first, language, data, paused = false, onEnd }) {
   useEffect(() => {
     onKey.current = (e) => {
       const letter = keyFor(e.key, language);
-      if (!paused && !e.ctrlKey && !e.metaKey && !e.altKey && ALPHABETS[language].includes(letter)) tryLetter(letter);
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && ALPHABETS[language].includes(letter)) tryLetter(letter);
     };
   });
   useEffect(() => {

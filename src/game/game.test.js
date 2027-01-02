@@ -1,9 +1,10 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe as suite, expect, test } from 'vitest';
 import { LANGUAGES, phoneLanguage, TEXTS } from '../i18n/index.js';
 import { ALPHABETS, keyFor } from './alphabet.js';
 import { collection, earnsReward, isClean, knownCount, latestKnown, learnedLanguage, newLesson, outfitOf, pickWord as pickLesson, record, speakInstead, wardrobe } from './learning/index.js';
 import { lessonsFor, LESSON_TOPICS } from './learning/words.js';
-import { addBestTime, describe, formatTime, gameKeyFor, guess, keysOf, markSeen, newRound, pickWord } from './engine.js';
+import { countStreak, describe, gameKeyFor, guess, keysOf, markSeen, newRound, pickWord } from './engine.js';
 import { HINTS, hintFor } from './hints/index.js';
 import { easterSunday, outfitFor } from './season.js';
 import { pickLine } from './speech.js';
@@ -233,19 +234,16 @@ suite('learning', () => {
   });
 });
 
-test('best times keep the ten fastest', () => {
-  const ten = Array.from({ length: 10 }, (_, i) => ({ time: i + 1 }));
-  expect(addBestTime(ten, { time: 99 }).rank).toBe(0);
-  const { list, rank } = addBestTime(ten, { time: 3 });
-  expect(rank).toBe(4);
-  expect(list).toHaveLength(10);
+test('a lost word ends the streak, the longest one is kept', () => {
+  const four = { streak: 4, bestStreak: 4 };
+  expect(countStreak(four, true)).toEqual({ streak: 5, bestStreak: 5 });
+  expect(countStreak(four, false)).toEqual({ streak: 0, bestStreak: 4 });
+  expect(countStreak({ streak: 0, bestStreak: 4 }, true)).toEqual({ streak: 1, bestStreak: 4 });
 });
 
 test('the animal never repeats itself', () => {
   expect(pickLine(['Yay!', 'Woohoo!'], 'Yay!', () => 0)).toBe('Woohoo!');
 });
-
-test('time format', () => expect(formatTime(65)).toBe('1:05'));
 
 test('outfits follow the calendar', () => {
   expect(easterSunday(2027)).toEqual(new Date(2027, 2, 28));
@@ -277,14 +275,14 @@ suite('saved data', () => {
   test('good data comes back unchanged', () => {
     const data = {
       ...defaults(), language: 'de', name: 'Zoé', animal: 'bear', theme: 'blue', music: false, outfit: 'scarf', learning: true, learned: 'hu',
-      progress: { hu: { turn: 4, words: { cat: word } } }, seen: { 'de-mixed-easy': ['HUND'] }, bestTimes: { 'de-mixed-easy': [{ name: 'Zoé', time: 9 }] },
+      progress: { hu: { turn: 4, words: { cat: word } } }, seen: { 'de-mixed-easy': ['HUND'] }, streak: 2, bestStreak: 7,
     };
     expect(restore(JSON.parse(JSON.stringify(data)))).toEqual(data);
   });
 
   test('damaged parts fall back, the rest is kept', () => {
     const data = restore({
-      name: null, animal: 'cat', level: 7, theme: 'zebra', language: 'xx', learned: 'zz', music: 'yes', seen: { a: 'x' }, bestTimes: null,
+      name: null, animal: 'cat', level: 7, theme: 'zebra', language: 'xx', learned: 'zz', music: 'yes', seen: { a: 'x' }, streak: -1, bestStreak: 'x', bestTimes: {}, timer: true,
       vibration: false, progress: { en: { turn: 4, words: { cat: word, dog: null } }, de: {} },
     });
     expect(data).toEqual({ ...defaults(), vibration: false, progress: { en: { turn: 4, words: { cat: word } } } });
@@ -294,6 +292,16 @@ suite('saved data', () => {
   test('progress from the first learning version belongs to English', () => {
     expect(restore({ progress: { turn: 4, words: { cat: word } } }).progress).toEqual({ en: { turn: 4, words: { cat: word } } });
   });
+});
+
+test.each(LANGUAGES)('every word to learn is recorded as it is written: %s', (language) => {
+  const recorded = JSON.parse(readFileSync('public/voices/words.json', 'utf8'))[language];
+  for (const spoken of LANGUAGES.filter((other) => other !== language)) {
+    for (const { id, answer } of lessonsFor(spoken, language).mixed) {
+      expect(recorded[id], id).toBe(answer);
+      expect(existsSync(`public/voices/${language}/${id}.ogg`), id).toBe(true);
+    }
+  }
 });
 
 suite('sharing', () => {

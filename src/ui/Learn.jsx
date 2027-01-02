@@ -5,7 +5,7 @@ import { earnsReward, isClean, knownCount, learnedLanguage, newLesson, outfitOf,
 import { lessonsFor } from '../game/learning/words.js';
 import { useText } from '../i18n/index.js';
 import { quietMusic } from '../sound/index.js';
-import { canSpeak, speak } from '../voice.js';
+import { speak } from '../voice.js';
 import { Chances, Keys, Word } from './Board.jsx';
 import { IconButton } from './Icon.jsx';
 import { usePlay } from './usePlay.js';
@@ -20,17 +20,10 @@ export function Learn({ data, update, onHome }) {
   const inLanguage = t.learn.inLanguage[language];
   const words = lessonsFor(data.language, language)[data.lesson];
   const progress = progressIn(data, language);
-  const [voice, setVoice] = useState(false);
   const [helped, setHelped] = useState(false);
   const [ending, setEnding] = useState(null);
   const saying = useRef(null);
   const skipped = useRef([]);
-
-  useEffect(() => {
-    let active = true;
-    canSpeak(language).then((can) => active && setVoice(can));
-    return () => { active = false; };
-  }, []);
 
   const play = usePlay({
     first: () => newLesson(words, language, progress, []),
@@ -41,7 +34,7 @@ export function Learn({ data, update, onHome }) {
       const next = { ...data.progress, [language]: record(progress, round.id, clean) };
       setEnding(earnsReward(data.progress, next) ? t.learn.reward : !clean ? t.learn.again : progress.words[round.id]?.known ? t.learn.learned : t.learn.collected);
       update({ progress: next });
-      if (voice) saying.current = setTimeout(() => !document.hidden && say(), data.sounds ? SAY_AFTER : 0);
+      saying.current = setTimeout(() => !document.hidden && say(), data.sounds ? SAY_AFTER : 0);
     },
   });
   const { round, roundNumber, good, total, status, chancesLeft, mood, speech, setSpeech, tapLetter, isHasty, start } = play;
@@ -49,7 +42,7 @@ export function Learn({ data, update, onHome }) {
   const say = () => {
     clearTimeout(saying.current);
     quietMusic(SAY_TIME);
-    speak(round.answer, language);
+    speak(round.id, language);
   };
   useEffect(() => () => clearTimeout(saying.current), [roundNumber]);
 
@@ -82,7 +75,7 @@ export function Learn({ data, update, onHome }) {
       <header className="topbar">
         <IconButton icon="back" label={t.back} onClick={onHome} />
         <p className="round-info">{t.learn.topics[data.lesson]}<small>{knownCount(words, progress)} / {words.length}</small></p>
-        {playing && voice && <IconButton icon="listen" label={t.learn.listen} onClick={hearAnswer} />}
+        {playing && <IconButton icon="listen" label={t.learn.listen} onClick={hearAnswer} />}
         {playing && <IconButton icon="hint" label={t.learn.help} onClick={giveLetter} />}
         {playing && <IconButton icon="skip" label={t.skip} onClick={nextWord} />}
       </header>
@@ -103,7 +96,7 @@ export function Learn({ data, update, onHome }) {
             <h2>{status === 'won' ? t.learn.won : t.learn.lost}</h2>
             <div className="pair">
               <p><b lang={language}>{round.answer}</b> = {round.question}</p>
-              {voice && <IconButton icon="listen" label={t.learn.listen} onClick={say} />}
+              <IconButton icon="listen" label={t.learn.listen} onClick={say} />
             </div>
             <p>{ending}</p>
             <button type="button" className="button primary" onClick={() => !isHasty() && nextWord()}>{t.nextWord}</button>
